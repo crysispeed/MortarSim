@@ -971,6 +971,26 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 </div>
 <p class="say">An ability would be ceremony here: no trace, no cooldown, nothing to predict. An owned-pawn Server RPC is already authorised, and the GameState reset reuses the "no target" state every listener already handles.</p>
 </article>
+
+<article class="qa" data-refs="AMortarProjectile UTrajectoryPreviewComponent AForwardObserverPawn">
+<h4>Why does the Projectile collision profile ignore Visibility, Camera and other projectiles?</h4>
+<div class="a">
+<p>Found in testing: firing a second shell while the first was still in the air cut the dotted preview short. The preview is <code>PredictProjectilePath</code> tracing on the <b>Visibility</b> channel, and the Projectile profile blocked every channel, so the trace stopped on the shell in flight.</p>
+<p>The same default caused two hidden problems: two shells in the air could hit each other, and the observer's aim (also a Visibility trace) could stop on a passing shell instead of the ground.</p>
+<p>The fix is data, not code: the <code>Projectile</code> profile in <code>DefaultEngine.ini</code> now ignores Visibility, Camera and the Projectile object type. Shells still block (and hit) the world: landscape, props and pawns.</p>
+</div>
+<p class="say">Collision is a two-sided contract. A query only stops on what blocks its channel, so the profile decides which traces see the shell. Shells should be invisible to aiming traces and to each other, so the profile says exactly that.</p>
+</article>
+
+<article class="qa" data-refs="AMortarProjectile">
+<h4>How is the explosion played on every machine, and why is it stopped by a timer?</h4>
+<div class="a">
+<p>The server detects the hit and sends one Reliable multicast with the impact point. Each machine with a screen spawns the Niagara system there with <code>SpawnSystemAtLocation</code>, not attached to the shell, so the effect outlives the shell actor. A dedicated server skips it.</p>
+<p>The explosion system from the effects pack loops forever (it was made for a showcase map). Instead of editing the pack, the code stops it after <code>ImpactEffectDuration</code> with <code>Deactivate()</code>: no new particles, the living ones finish, and the auto-destroy component removes itself. The timer runs on the world and is bound weakly to the effect component, so it still fires after the shell is destroyed and is harmless if the effect is gone first.</p>
+<p>Scaling had a catch too. <code>ImpactEffectScale</code> scales the component, but this pack sizes its fireball and glow through Niagara <b>user parameters</b> (<code>EXP_Size</code>, <code>Glow_Size</code>), which ignore the transform, so only the sparks grew. The projectile reads each listed parameter's default from <code>UNiagaraSystem::GetExposedParameters()</code> and sets it to default x scale on the spawned component. The list (<code>ImpactEffectSizeParameters</code>) lives on the Blueprint, so no pack-specific names are hard-coded in C++.</p>
+</div>
+<p class="say">One multicast, visuals spawned locally, detached from the actor. Third-party effects get a code-side lifetime so a looping asset can't leak.</p>
+</article>
 </div>
 
 <!-- ---------- GAS ---------- -->

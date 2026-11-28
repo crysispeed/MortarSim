@@ -23,6 +23,7 @@ public class MortarSim : ModuleRules
 		// Modules only used inside .cpp files.
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
+			"Niagara",
 			"Slate",
 			"SlateCore"
 		});
