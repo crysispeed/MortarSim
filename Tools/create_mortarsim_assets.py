@@ -9,7 +9,7 @@ Creates under /Game/MortarSim:
   Input           IMC_Character, IMC_Mortar, IMC_ForwardObserver
   Abilities       GE_MortarFireCooldown, GE_MarkTargetCooldown, GA_MortarFire, GA_MarkTarget
   Blueprints      BP_MortarSimGameMode, BP_MortarSimHUD, BP_MortarSimCharacter, BP_MortarPawn,
-                  BP_ForwardObserverPawn, BP_MortarProjectile, BP_TargetMarker, BP_MortarSimGameState
+                  BP_ForwardObserverPawn, BP_MortarProjectile, BP_TargetMarker (place it in the level)
 
   Materials       M_TrajectoryDot, M_TargetMarker, M_BinocularMask
 It also assigns the meshes/materials on the Blueprint components and sets the cooldown durations + tags.
@@ -310,9 +310,7 @@ set_class_defaults(bp_observer,
 
 bp_marker = create_blueprint("BP_TargetMarker", BLUEPRINTS_DIR, unreal.TargetMarker)
 
-# The GameState spawns the (local, non-replicated) marker on every machine with a screen.
-bp_game_state = create_blueprint("BP_MortarSimGameState", BLUEPRINTS_DIR, unreal.MortarSimGameState)
-set_class_defaults(bp_game_state, target_marker_class=bp_marker.generated_class())
+# BP_TargetMarker is level content: place one in the map (see SETUP_CHECKLIST.md). The GameState is data only.
 
 bp_hud = create_blueprint("BP_MortarSimHUD", BLUEPRINTS_DIR, unreal.MortarSimHUD)
 
@@ -349,7 +347,7 @@ set_class_defaults(bp_hud, pawn_widgets=[
 bp_game_mode = create_blueprint("BP_MortarSimGameMode", BLUEPRINTS_DIR, unreal.MortarSimGameMode)
 set_class_defaults(bp_game_mode,
                    default_pawn_class=bp_character.generated_class(),
-                   game_state_class=bp_game_state.generated_class(),
+                   game_state_class=unreal.MortarSimGameState,   # data only, no Blueprint needed
                    hud_class=bp_hud.generated_class())
 
 # ---------------------------------------------------------------------------

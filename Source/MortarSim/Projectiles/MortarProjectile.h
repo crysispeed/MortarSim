@@ -48,7 +48,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
 	float ImpactLingerTime = 3.0f;
 
-
 private:
 	UFUNCTION()
 	void HandleHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit);

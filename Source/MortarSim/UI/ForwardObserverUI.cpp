@@ -60,7 +60,7 @@ void UForwardObserverUI::HandleLookAtUpdated(bool bHasHit, FVector LookAtLocatio
 
 void UForwardObserverUI::HandleZoomChanged(float FieldOfView)
 {
-	ZoomText->SetText(FText::Format(LOCTEXT("Zoom", "FOV: {0} deg  (mouse wheel)"), MortarSimUIFormat::Number(FieldOfView)));
+	ZoomText->SetText(FText::Format(LOCTEXT("Zoom", "FOV: {0} deg  (wheel or Q / E)"), MortarSimUIFormat::Number(FieldOfView)));
 }
 
 void UForwardObserverUI::HandleMarkedTargetChanged(const FMarkedTargetInfo& TargetInfo)

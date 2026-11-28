@@ -13,8 +13,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnZoomChangedSignature, float, Fiel
 
 /**
  * The forward observer (spotter) station: a spotting camera on a tripod.
- *  - Mouse looks around, mouse wheel zooms (FOV).
- *  - L marks the point under the crosshair as the target (GAS ability GA_MarkTarget, runs on the server).
+ *  - Mouse looks around, mouse wheel or Q / E zoom (FOV).
+ *  - L marks the point under the crosshair as the target (GAS ability GA_MarkTarget, runs on the server), C clears it.
  *  - The UI shows the coordinates and distance of the point being looked at.
  *
  * Network model: same as the mortar. The view rotation is streamed Unreliable (cosmetic, lets the other player
@@ -86,7 +86,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> LookAction;
 
-	/** Axis1D: mouse wheel. */
+	/** Axis1D: mouse wheel, and Q / E (Pulse trigger) in IMC_ForwardObserver. */
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> ZoomAction;
 

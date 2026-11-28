@@ -311,7 +311,7 @@ html { scroll-behavior: smooth; }
           <tr><td>Trajectory preview dots</td><td>Only the operator should see them. Computed from the replicated aim on that machine.</td></tr>
           <tr><td>Scope zoom (<code>CurrentFieldOfView</code>)</td><td>A personal view setting. Nobody else's screen depends on it.</td></tr>
           <tr><td>Look-at coordinates in the observer UI</td><td>A local line trace every 0.1 s. Only the observer reads it.</td></tr>
-          <tr><td>TargetMarker actor</td><td>The GameState spawns one local copy on each machine with a screen, and each copy moves itself when the replicated GameState data changes. Data replicates once, visuals are local.</td></tr>
+          <tr><td>TargetMarker actor</td><td>Placed in the level, not replicated: every machine has its own copy, which moves itself when the replicated GameState data changes. Data replicates once, visuals are local.</td></tr>
           <tr><td>HUD and all widgets</td><td>UI only exists on the machine that shows it. The server never creates widgets for remote players.</td></tr>
         </tbody>
       </table>
@@ -747,6 +747,7 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 <li><code>PitchPivot</code>, a child of the yaw pivot at the barrel's hinge, tilts up by <code>Pitch</code>. The barrel mesh (<code>BarrelMesh</code>) hangs under it, so only the barrel tilts while the base stays flat.</li>
 <li><code>MuzzlePoint</code>, a child of the pitch pivot at the barrel's end, is where the shell spawns.</li>
 </ul>
+<p>The pivots stay at scale 1; the mortar's size (x2) is only on <code>MortarMesh</code> and <code>BarrelMesh</code>. Scaling a pivot would scale every gameplay offset under it (operator point, eye height, muzzle), so those numbers would no longer be real centimetres.</p>
 <p>Because of this chain, <code>MuzzlePoint->GetForwardVector()</code> already points along the barrel in world space, with both rotations and the level placement applied. The launch velocity is just that direction times the speed. No sine or cosine by hand, and no way for the math to disagree with what you see.</p>
 <p>Both the preview and the fire ability use <code>GetMuzzleLocation()</code> and <code>GetLaunchVelocity()</code>, so the dotted path and the real shell always start the same way.</p>
 </div>
@@ -1141,18 +1142,13 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 </article>
 
 <article class="qa" data-refs="ATargetMarker AMortarSimGameState">
-<h4>Why is the marker spawned at runtime instead of placed in the level?</h4>
+<h4>Why is the marker beam placed in the level, not spawned by the GameState?</h4>
 <div class="a">
-<p>A placed, non-replicated actor works too: every machine loads its own copy with the map. It was the first version of this project. Spawning it at runtime keeps the same "data once, visuals local" idea and removes three weaknesses:</p>
-<ul>
-<li><b>Nothing to forget.</b> A placed marker is a manual step per map. If it is missing, nothing errors, the target is just invisible. Now <code>AMortarSimGameState::BeginPlay</code> spawns it, in any map that uses this GameState.</li>
-<li><b>No World Partition special case.</b> A placed actor needed <code>bIsSpatiallyLoaded = false</code> so streaming never unloaded it, since the target can be anywhere. A spawned actor isn't part of World Partition streaming.</li>
-<li><b>No useless copy on a dedicated server.</b> The spawn is skipped when <code>GetNetMode() == NM_DedicatedServer</code>, because a server without a screen never needs a visual. A listen-server host does get one, because the host is a player.</li>
-</ul>
-<p>Why the GameState spawns it: the GameState exists on every machine for the whole match and is already the owner of the target data. The class to spawn is data, set in <code>BP_MortarSimGameState</code> (<code>TargetMarkerClass</code>), so the C++ never names the Blueprint.</p>
-<p>The rejected alternative is a server-spawned <i>replicated</i> marker. It looks like "the multiplayer way", but it sends the location twice (GameState and actor movement) and adds an actor to keep relevant, for no gain.</p>
+<p>It was spawned by <code>AMortarSimGameState::BeginPlay</code> for a while (no manual step, no World Partition flag, skipped on a dedicated server). The code review moved it out, for the same reason the ambient sound left the HUD: <b>the GameState is replicated match data</b>. Creating a visual actor there mixes data and presentation, and made a Blueprint of the GameState necessary only to name the marker class.</p>
+<p>Now the beam is level content, like the AmbientSound: one <code>BP_TargetMarker</code> placed in the map. It is not replicated, so every machine loads its own copy with the map; each copy hides itself until a target exists and moves itself when the GameState's delegate fires. <code>bIsSpatiallyLoaded = false</code> is set in its C++ constructor, because the target can be anywhere and World Partition must never stream it out. The cost is one placement step per map, written in the setup checklist; a dedicated server holds a hidden copy that never renders.</p>
+<p>The rejected alternative is still a server-spawned <i>replicated</i> marker: it sends the location twice (GameState and actor movement) and adds an actor to keep relevant, for no gain.</p>
 </div>
-<p class="say">The target data replicates once in the GameState. The GameState spawns a purely local marker on every machine with a screen, so it costs no bandwidth, can't be forgotten in a map, and doesn't depend on World Partition.</p>
+<p class="say">Data replicates once in the GameState, which stays data only. The beam is level content: a non-replicated placed actor every machine runs locally, listening to the GameState.</p>
 </article>
 </div>
 
@@ -1512,11 +1508,11 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 
     { id: "AMortarSimGameState", lane: "shared", file: "Core/MortarSimGameState", short: "Single source of truth for the target.",
       runs: ["s", "a"], role: "Replicated to everyone for the whole match. Holds FMarkedTargetInfo {Location (NetQuantize), DistanceFromObserver, bIsSet}. The server writes it, OnRep broadcasts OnMarkedTargetChanged to every listener.",
-      points: ["Auth_SetMarkedTarget: check(HasAuthority()), set fields, call OnRep manually for the host.", "Listeners: Mortar UI, Observer UI, TargetMarker.", "BeginPlay spawns the local TargetMarker (TargetMarkerClass set in BP_MortarSimGameState); skipped on a dedicated server."],
+      points: ["Auth_SetMarkedTarget: check(HasAuthority()), set fields, call OnRep manually for the host.", "Listeners: Mortar UI, Observer UI, on-screen target marker, TargetMarker beam.", "Data only: it creates nothing visual."],
       code: "void AMortarSimGameState::Auth_SetMarkedTarget(const FVector& TargetLocation, float DistanceFromObserver)\n{\n\tcheck(HasAuthority());\n\tMarkedTarget.Location = TargetLocation;\n\tMarkedTarget.DistanceFromObserver = DistanceFromObserver;\n\tMarkedTarget.bIsSet = true;\n\n\t// OnRep only runs on clients. Call it here so the listen-server host updates too.\n\tOnRep_MarkedTarget();\n}",
       uses: [["ATargetMarker", "spawns one locally in BeginPlay (not on a dedicated server)"]] },
     { id: "ATargetMarker", lane: "shared", file: "Targeting/TargetMarker", short: "Local beam spawned per machine, follows the target.",
-      runs: ["a"], role: "A tall beam. Not placed in the level: the GameState spawns one local copy on every machine with a screen. Not replicated: each copy moves itself when the GameState delegate fires. Hidden until a target is set.",
+      runs: ["a"], role: "A tall beam, placed in the level (always loaded in World Partition). Not replicated: each machine's copy moves itself when the GameState delegate fires. Hidden until a target is set.",
       points: ["No collision, no shadows.", "Calls its handler once in BeginPlay for late joiners."],
       code: "void ATargetMarker::HandleMarkedTargetChanged(const FMarkedTargetInfo& TargetInfo)\n{\n\tSetActorHiddenInGame(!TargetInfo.bIsSet);\n\tif (TargetInfo.bIsSet)\n\t{\n\t\tSetActorLocation(TargetInfo.Location);\n\t}\n}",
       uses: [["AMortarSimGameState", "listens to OnMarkedTargetChanged"]] },

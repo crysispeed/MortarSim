@@ -96,8 +96,8 @@ void AStationPawn::Interact(APawn* InteractingPawn)
 		return;
 	}
 
-	AController* PlayerController = InteractingPawn->GetController();
-	if (!PlayerController)
+	AController* OperatorController = InteractingPawn->GetController();
+	if (!OperatorController)
 	{
 		return;
 	}
@@ -109,11 +109,11 @@ void AStationPawn::Interact(APawn* InteractingPawn)
 		false, nullptr, ETeleportType::TeleportPhysics);
 
 	// Possess() un-possesses the character automatically and switches the camera to this pawn.
-	PlayerController->Possess(this);
+	OperatorController->Possess(this);
 
 	// Un-possessing cleared the character's owner. Keep it owned by the same player, so its body mesh
 	// (OwnerNoSee) stays hidden from that player's first-person station camera but visible to everyone else.
-	InteractingPawn->SetOwner(PlayerController);
+	InteractingPawn->SetOwner(OperatorController);
 }
 
 FText AStationPawn::GetInteractionPrompt() const
@@ -225,7 +225,7 @@ bool AStationPawn::TryActivateAbilityByTag(const FGameplayTag& AbilityTag)
 	const bool bActivated = AbilitySystemComponent->TryActivateAbilitiesByTag(FGameplayTagContainer(AbilityTag));
 	if (!bActivated)
 	{
-		UE_LOG(LogMortarSim, Log, TEXT("%s: could not activate %s (not granted, or still on cooldown)."), *GetName(), *AbilityTag.ToString());
+		UE_LOG(LogMortarSim, Verbose, TEXT("%s: could not activate %s (not granted, or still on cooldown)."), *GetName(), *AbilityTag.ToString());
 	}
 	return bActivated;
 }

@@ -10,6 +10,11 @@ ATargetMarker::ATargetMarker()
 	PrimaryActorTick.bCanEverTick = false;
 	bReplicates = false;
 
+#if WITH_EDITORONLY_DATA
+	// World Partition: the target can be anywhere, so the marker must stay loaded wherever the players are.
+	bIsSpatiallyLoaded = false;
+#endif
+
 	SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
 	RootComponent = SceneRoot;
 
@@ -45,6 +50,6 @@ void ATargetMarker::HandleMarkedTargetChanged(const FMarkedTargetInfo& TargetInf
 	if (TargetInfo.bIsSet)
 	{
 		SetActorLocation(TargetInfo.Location);
-		UE_LOG(LogMortarSim, Log, TEXT("%s moved to %s."), *GetName(), *TargetInfo.Location.ToString());
+		UE_LOG(LogMortarSim, Verbose, TEXT("%s moved to %s."), *GetName(), *TargetInfo.Location.ToString());
 	}
 }

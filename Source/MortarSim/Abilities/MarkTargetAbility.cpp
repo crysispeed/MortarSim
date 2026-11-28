@@ -2,7 +2,6 @@
 
 #include "AbilitySystemComponent.h"
 #include "Core/MortarSimGameState.h"
-#include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "MortarSim.h"
 #include "MortarSimGameplayTags.h"
@@ -43,18 +42,13 @@ void UMarkTargetAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 		FGameplayCueParameters CueParameters;
 		CueParameters.Location = Hit.ImpactPoint;
 		GetAbilitySystemComponentFromActorInfo()->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Observer_MarkTarget, CueParameters);
-		UE_LOG(LogMortarSim, Log, TEXT("Target marked at %s, %.0f m from the observer (hit %s)."),
+		UE_LOG(LogMortarSim, Verbose, TEXT("Target marked at %s, %.0f m from the observer (hit %s)."),
 			*Hit.ImpactPoint.ToString(), Hit.Distance / 100.0f, *GetNameSafe(Hit.GetActor()));
 	}
 	else
 	{
-		const FVector Direction = (Hit.TraceEnd - Hit.TraceStart).GetSafeNormal();
-		UE_LOG(LogMortarSim, Log, TEXT("Mark target: nothing under the crosshair within range. Trace from %s, direction %s (pitch %.1f), length %.0f m."),
-			*Hit.TraceStart.ToString(), *Direction.ToString(), Direction.Rotation().Pitch, FVector::Dist(Hit.TraceStart, Hit.TraceEnd) / 100.0f);
-#if ENABLE_DRAW_DEBUG
-		// Visible in the server's window (the listen-server host) for 10 s.
-		DrawDebugLine(GetWorld(), Hit.TraceStart, Hit.TraceEnd, FColor::Red, false, 10.0f, 0, 3.0f);
-#endif
+		// Nothing with collision under the crosshair within MaxTraceDistance (sky, or past the loaded ground).
+		UE_LOG(LogMortarSim, Verbose, TEXT("Mark target: nothing under the crosshair within range."));
 	}
 
 	EndAbility(Handle, ActorInfo, ActivationInfo, /*bReplicateEndAbility*/ true, /*bWasCancelled*/ false);

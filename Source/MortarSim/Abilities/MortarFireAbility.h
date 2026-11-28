@@ -9,7 +9,7 @@ class AMortarProjectile;
 
 /**
  * Fires one mortar shell. Runs on the server only.
- * Flow: CommitAbility (applies the cooldown GE) -> spawn projectile -> EndAbility.
+ * Flow: CommitAbility (applies the cooldown GE) -> spawn projectile -> fire cue (GC_Mortar_Fire) -> EndAbility.
  * Blueprint child GA_MortarFire sets ProjectileClass and CooldownGameplayEffectClass.
  */
 UCLASS(Abstract)
@@ -28,5 +28,9 @@ protected:
 	TSubclassOf<AMortarProjectile> ProjectileClass;
 
 private:
-	void SpawnProjectile(AMortarPawn& Mortar) const;
+	/** Returns true if a shell was spawned. */
+	bool SpawnProjectile(AMortarPawn& Mortar) const;
+
+	/** Muzzle flash, shock wave and shot sound for everyone (GAS replicates the cue through the mortar's ASC). */
+	void ExecuteFireCue(AMortarPawn& Mortar) const;
 };

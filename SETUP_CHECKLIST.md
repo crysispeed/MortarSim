@@ -71,7 +71,7 @@ The script only builds a Widget Blueprint whose tree is empty, so re-running it 
 2. Place **BP_MortarPawn** on flat ground.
 3. Place **BP_ForwardObserverPawn** 100–200 m away, with a clear view of the target area.
 4. Place **2 Player Starts** a few meters from the mortar. In their details untick **Is Spatially Loaded**.
-5. **Do not place a BP_TargetMarker** (delete it if you placed one). `BP_MortarSimGameState` spawns it locally on every machine at game start.
+5. **Place one `BP_TargetMarker`** anywhere (folder `Gameplay`). It hides itself until a target is marked and moves itself there; it is not replicated, every machine runs its own copy. *Is Spatially Loaded* is already off in C++.
 6. Remove any leftover template `BP_FirstPersonCharacter` placed in the level.
 7. World Settings → World Partition → Runtime Settings → *Grids* → **Loading Range ≥ 80000** (800 m),
    so shells and the observer's trace never hit an unloaded area.

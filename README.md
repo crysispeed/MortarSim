@@ -47,8 +47,9 @@ keeps on every screen.
   **Unreliable** RPC. It is replicated to the other player with `COND_SkipOwner`, so they see the barrel or the observer camera turn.
 - Actions (fire, mark) send the **final** values with a **Reliable** RPC. The server clamps them and activates a
   **server-only Gameplay Ability** by tag. The ability's cooldown is a Gameplay Effect.
-- The marked target lives in the **GameState** (one replicated struct). The Mortar UI, the Observer UI and the
-  `TargetMarker` all listen to its change delegate. The GameState spawns that marker locally (not replicated) on every machine with a screen.
+- The marked target lives in the **GameState** (one replicated struct, data only). The Mortar UI, the Observer UI,
+  the on-screen target marker and the `TargetMarker` beam all listen to its change delegate. The beam is placed in
+  the level and is not replicated: every machine moves its own copy.
 - The projectile is spawned by the server and replicated with movement. Clients take the replicated velocity, so they
   simulate the same parabola. The server announces the impact point with one Reliable multicast, so every player
   sees the impact at the same place.

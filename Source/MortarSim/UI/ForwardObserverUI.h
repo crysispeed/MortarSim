@@ -10,7 +10,7 @@ class UTextBlock;
 struct FMarkedTargetInfo;
 
 /**
- * Binocular screen: scope mask + crosshair (pure layout in WBP_ForwardObserverUI),
+ * Observer screen (looking through the spotting camera): scope mask + crosshair (pure layout in WBP_ForwardObserverUI),
  * live coordinates/distance of the point under the crosshair, zoom, and the last marked target.
  */
 UCLASS(Abstract)

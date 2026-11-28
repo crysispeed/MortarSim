@@ -28,16 +28,17 @@ void UMortarFireAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 		return;
 	}
 
+	// The cue only plays if the shot really happened (cooldown passed above, shell spawned).
 	AMortarPawn* Mortar = Cast<AMortarPawn>(GetAvatarActorFromActorInfo());
-	if (IsValid(Mortar) && ProjectileClass)
+	if (IsValid(Mortar) && ProjectileClass && SpawnProjectile(*Mortar))
 	{
-		SpawnProjectile(*Mortar);
+		ExecuteFireCue(*Mortar);
 	}
 
 	EndAbility(Handle, ActorInfo, ActivationInfo, /*bReplicateEndAbility*/ true, /*bWasCancelled*/ false);
 }
 
-void UMortarFireAbility::SpawnProjectile(AMortarPawn& Mortar) const
+bool UMortarFireAbility::SpawnProjectile(AMortarPawn& Mortar) const
 {
 	const FVector LaunchVelocity = Mortar.GetLaunchVelocity();
 	const FTransform SpawnTransform(LaunchVelocity.Rotation(), Mortar.GetMuzzleLocation());
@@ -47,18 +48,23 @@ void UMortarFireAbility::SpawnProjectile(AMortarPawn& Mortar) const
 	AMortarProjectile* Projectile = GetWorld()->SpawnActorDeferred<AMortarProjectile>(ProjectileClass, SpawnTransform,
 		&Mortar, &Mortar, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 
-	if (Projectile)
+	if (!Projectile)
 	{
-		Projectile->InitLaunchVelocity(LaunchVelocity);
-		Projectile->FinishSpawning(SpawnTransform);
-
-		// The shot really happened (cooldown passed, shell spawned): play the fire cue (muzzle flash...) for everyone.
-		// GAS replicates the cue to every machine through the mortar's ASC; GC_Mortar_Fire does the visuals.
-		FGameplayCueParameters CueParameters;
-		CueParameters.Location = SpawnTransform.GetLocation();
-		CueParameters.Normal = LaunchVelocity.GetSafeNormal();
-		CueParameters.Instigator = &Mortar;
-		CueParameters.SourceObject = &Mortar;
-		GetAbilitySystemComponentFromActorInfo()->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Mortar_Fire, CueParameters);
+		return false;
 	}
+
+	Projectile->InitLaunchVelocity(LaunchVelocity);
+	Projectile->FinishSpawning(SpawnTransform);
+	return true;
+}
+
+void UMortarFireAbility::ExecuteFireCue(AMortarPawn& Mortar) const
+{
+	// Where and which way: the muzzle, along the barrel. GC_Mortar_Fire does the visuals and the sound.
+	FGameplayCueParameters CueParameters;
+	CueParameters.Location = Mortar.GetMuzzleLocation();
+	CueParameters.Normal = Mortar.GetLaunchVelocity().GetSafeNormal();
+	CueParameters.Instigator = &Mortar;
+	CueParameters.SourceObject = &Mortar;
+	GetAbilitySystemComponentFromActorInfo()->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Mortar_Fire, CueParameters);
 }

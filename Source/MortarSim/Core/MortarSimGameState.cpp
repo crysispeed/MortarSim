@@ -1,29 +1,6 @@
 #include "Core/MortarSimGameState.h"
 
-#include "Engine/World.h"
-#include "MortarSim.h"
 #include "Net/UnrealNetwork.h"
-#include "Targeting/TargetMarker.h"
-
-void AMortarSimGameState::BeginPlay()
-{
-	Super::BeginPlay();
-
-	// The marker is a purely local visual: the target data already replicates once, through MarkedTarget.
-	// A dedicated server has no screen, so it never needs one.
-	if (GetNetMode() == NM_DedicatedServer)
-	{
-		return;
-	}
-
-	if (!TargetMarkerClass)
-	{
-		UE_LOG(LogMortarSim, Warning, TEXT("%s: TargetMarkerClass is not set, the marked target will not be visible."), *GetName());
-		return;
-	}
-
-	GetWorld()->SpawnActor<ATargetMarker>(TargetMarkerClass);
-}
 
 void AMortarSimGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {

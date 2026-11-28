@@ -24,15 +24,13 @@ struct FMarkedTargetInfo
 	bool bIsSet = false;
 };
 
-class ATargetMarker;
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMarkedTargetChangedSignature, const FMarkedTargetInfo&, TargetInfo);
 
 /**
  * Public match state, replicated to all players.
- * Single source of truth for the marked target: the observer writes it (on the server),
- * the Mortar UI and the TargetMarker read it through OnMarkedTargetChanged.
- * It also spawns the local TargetMarker on every machine that has a screen.
+ * Single source of truth for the marked target: the observer writes it (on the server); everything that shows it
+ * (marker beam, on-screen target marker, Mortar and Observer UIs) reads it through OnMarkedTargetChanged.
+ * Data only: it never creates anything visual.
  */
 UCLASS()
 class MORTARSIM_API AMortarSimGameState : public AGameStateBase
@@ -40,8 +38,6 @@ class MORTARSIM_API AMortarSimGameState : public AGameStateBase
 	GENERATED_BODY()
 
 public:
-	virtual void BeginPlay() override;
-
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Server only. Stores a new marked target and notifies every listener. */
@@ -55,11 +51,6 @@ public:
 	/** Fires on every machine (server and clients) when the marked target changes. */
 	UPROPERTY(BlueprintAssignable, Category = "Target")
 	FOnMarkedTargetChangedSignature OnMarkedTargetChanged;
-
-protected:
-	/** Visual marker spawned locally on each machine (not replicated). Set in BP_MortarSimGameState. */
-	UPROPERTY(EditDefaultsOnly, Category = "Target")
-	TSubclassOf<ATargetMarker> TargetMarkerClass;
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_MarkedTarget)
