@@ -942,6 +942,16 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 <p class="say">Legs stay put, the head pans and tilts with the view, driven by the same replicated rotation. Same idea as the mortar: the base turns, the barrel also tilts. I split the one-piece models with a Geometry Script editor script, so the parts keep their original coordinates and line up exactly.</p>
 </article>
 
+<article class="qa" data-refs="AMortarSimCharacter AStationPawn">
+<h4>Why does the parked character switch its movement mode to None?</h4>
+<div class="a">
+<p>Found in testing: when someone operated the mortar, the <i>other</i> player saw the operator's body lying on the ground instead of standing at <code>OperatorPoint</code>. The server showed it in the right place.</p>
+<p>When a player enters a station, the server teleports the character to <code>OperatorPoint</code> and possesses the station, so the character has no controller. A character without a controller is not simulated on the server (<code>bRunPhysicsWithNoController</code> is false), so its server copy stays put and never sends another update. But on every other machine that character is a <b>simulated proxy</b>, and proxies keep predicting movement between updates: gravity, walking down to the floor. With no correction from the server, their copies settled on the ground.</p>
+<p>The fix lives in the character: <code>UnPossessed</code> calls <code>DisableMovement()</code> (movement mode None), and the movement mode replicates, so proxies stop simulating too. <code>PossessedBy</code> calls <code>SetDefaultMovementMode()</code>, so walking (or falling) resumes when the player leaves the station.</p>
+</div>
+<p class="say">The server and the proxies can disagree when only one of them simulates. A replicated movement mode of None makes every machine agree the parked body does not move. And the rule "a body without a player stands still" belongs to the character, not the station.</p>
+</article>
+
 <article class="qa" data-refs="AForwardObserverPawn UMarkTargetAbility">
 <h4>Why does ClampViewRotation normalise the pitch before clamping it?</h4>
 <div class="a">
