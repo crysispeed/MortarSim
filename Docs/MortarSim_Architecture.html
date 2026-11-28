@@ -983,13 +983,15 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 </article>
 
 <article class="qa" data-refs="AMortarProjectile">
-<h4>How is the explosion played on every machine, and why is it stopped by a timer?</h4>
+<h4>How are the muzzle flash and the explosion played on every machine?</h4>
 <div class="a">
-<p>The server detects the hit and sends one Reliable multicast with the impact point. Each machine with a screen spawns the Niagara system there with <code>SpawnSystemAtLocation</code>, not attached to the shell, so the effect outlives the shell actor. A dedicated server skips it.</p>
+<p>Both use the same settings struct, <code>FOneShotEffect</code> (system, scale, size parameters, duration, forward offset), and the same helper, <code>OneShotEffect::Play</code>. Each effect lives on the actor it belongs to.</p>
+<p><b>Muzzle flash (a Gameplay Cue).</b> The fire effects belong to the shot, and the shot is the fire ability's job. After the server's ability has really spawned the shell (cooldown passed), it executes the Gameplay Cue <code>GameplayCue.Mortar.Fire</code> on the mortar's ASC, with the muzzle location and barrel direction in the cue parameters. GAS replicates the cue to every machine (its own unreliable multicast through the ASC: cosmetic, a lost packet costs one flash, never a shot). <code>GC_Mortar_Fire</code>, a Blueprint of <code>UGameplayCueNotify_OneShotEffects</code> (a <i>static</i> notify, so no actor is spawned), plays the two flashes and the shock wave, the shock wave 2 m ahead via its forward offset. Neither the mortar nor the ability knows any effect asset; a firing sound or camera shake later goes into the same cue.</p>
+<p><b>Explosion (on the shell).</b> The server detects the hit and sends one Reliable multicast with the impact point. That multicast also snaps every client's shell to the server's impact point, so it stays; a cue there would be a second message for the same event, and the shell has no ASC. Each machine with a screen spawns the Niagara system there with <code>SpawnSystemAtLocation</code>, not attached to the shell, so the effect outlives the shell actor. A dedicated server skips it.</p>
 <p>The explosion system from the effects pack loops forever (it was made for a showcase map). Instead of editing the pack, the code stops it after <code>ImpactEffectDuration</code> with <code>Deactivate()</code>: no new particles, the living ones finish, and the auto-destroy component removes itself. The timer runs on the world and is bound weakly to the effect component, so it still fires after the shell is destroyed and is harmless if the effect is gone first.</p>
 <p>Scaling had a catch too. <code>ImpactEffectScale</code> scales the component, but this pack sizes its fireball and glow through Niagara <b>user parameters</b> (<code>EXP_Size</code>, <code>Glow_Size</code>), which ignore the transform, so only the sparks grew. The projectile reads each listed parameter's default from <code>UNiagaraSystem::GetExposedParameters()</code> and sets it to default x scale on the spawned component. The list (<code>ImpactEffectSizeParameters</code>) lives on the Blueprint, so no pack-specific names are hard-coded in C++.</p>
 </div>
-<p class="say">One multicast, visuals spawned locally, detached from the actor. Third-party effects get a code-side lifetime so a looping asset can't leak.</p>
+<p class="say">Ability-driven cosmetics go through Gameplay Cues: the ability says what happened and where, the cue asset decides how it looks. The explosion rides the shell's existing impact multicast. One multicast each, visuals spawned locally and detached, and a code-side lifetime so a looping asset can't leak.</p>
 </article>
 </div>
 

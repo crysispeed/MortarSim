@@ -85,13 +85,14 @@ The script only builds a Widget Blueprint whose tree is empty, so re-running it 
 
 | Folder | What |
 |---|---|
-| `MortarSim/` | Our gameplay assets: Abilities (GA/GE), Blueprints, Input, UI, Materials |
+| `MortarSim/` | Our gameplay assets: Abilities (GA/GE), Blueprints, Cues (Gameplay Cues, the only folder GAS scans for them), Input, UI, Materials |
 | `Art/Weapons/Mortar/` | Mortar model (Fab, 130 mm gun): `_Source` + split `_Base` / `_Barrel` |
 | `Art/Optics/ObserverCamera/` | Observer camera on tripod (Fab): `_Source` + split `_Body` / `_Tripod`, `Materials/` |
 | `Art/Props/Trenches/` | Megascans sandbag and trench walls placed in the level |
 | `Art/Foliage/Grass/` | Megascans grasses (`SM_`, `MI_`, `T_`, `FT_`), set up for painting by `Tools/setup_foliage_types.py` |
 | `Art/Foliage/Grass/Materials/` | Project copies of Fab's grass masters with "Used with Instanced Static Meshes" saved (`Tools/fix_grass_materials.py`); the engine's own copies can't keep that flag |
 | `Art/Landscape/` | Ground: `M_Landscape_GravelOnSoil` + `MI_Landscape_GravelOnSoil` (tile sizes are parameters) and its textures (`Tools/build_landscape_material.py`) |
+| `Art/VFX/Explosion/`, `Art/VFX/MuzzleFlash/` | The effects we use from two Fab packs and what they need (`Tools/organize_vfx.py`): impact explosion on `BP_MortarProjectile`, muzzle flashes + shock wave in `GC_Mortar_Fire` |
 | `Characters/`, `FirstPerson/`, `Input/`, `LevelPrototyping/` | First Person template (unused parts removed) |
 | `Maps/` | `OpenWorldMap` |
 

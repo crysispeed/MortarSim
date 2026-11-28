@@ -1,5 +1,6 @@
 #include "Abilities/MortarFireAbility.h"
 
+#include "AbilitySystemComponent.h"
 #include "Engine/World.h"
 #include "MortarSimGameplayTags.h"
 #include "Projectiles/MortarProjectile.h"
@@ -50,5 +51,14 @@ void UMortarFireAbility::SpawnProjectile(AMortarPawn& Mortar) const
 	{
 		Projectile->InitLaunchVelocity(LaunchVelocity);
 		Projectile->FinishSpawning(SpawnTransform);
+
+		// The shot really happened (cooldown passed, shell spawned): play the fire cue (muzzle flash...) for everyone.
+		// GAS replicates the cue to every machine through the mortar's ASC; GC_Mortar_Fire does the visuals.
+		FGameplayCueParameters CueParameters;
+		CueParameters.Location = SpawnTransform.GetLocation();
+		CueParameters.Normal = LaunchVelocity.GetSafeNormal();
+		CueParameters.Instigator = &Mortar;
+		CueParameters.SourceObject = &Mortar;
+		GetAbilitySystemComponentFromActorInfo()->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Mortar_Fire, CueParameters);
 	}
 }

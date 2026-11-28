@@ -7,4 +7,6 @@ namespace MortarSimGameplayTags
 
 	UE_DEFINE_GAMEPLAY_TAG(Cooldown_Mortar_Fire, "Cooldown.Mortar.Fire");
 	UE_DEFINE_GAMEPLAY_TAG(Cooldown_Observer_MarkTarget, "Cooldown.Observer.MarkTarget");
+
+	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Mortar_Fire, "GameplayCue.Mortar.Fire");
 }
