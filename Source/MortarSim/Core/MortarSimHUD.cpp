@@ -2,6 +2,8 @@
 
 #include "Blueprint/UserWidget.h"
 #include "GameFramework/PlayerController.h"
+#include "MortarSim.h"
+#include "UI/TargetIndicatorUI.h"
 
 void AMortarSimHUD::BeginPlay()
 {
@@ -18,6 +20,18 @@ void AMortarSimHUD::BeginPlay()
 
 	// The pawn may already be possessed before the HUD exists.
 	ShowWidgetForPawn(PlayerController->GetPawn());
+
+	// Above the per-pawn widgets (e.g. the observer's scope mask), so the marker is never hidden.
+	if (TargetIndicatorClass)
+	{
+		constexpr int32 TargetIndicatorZOrder = 10;
+		TargetIndicatorWidget = CreateWidget<UTargetIndicatorUI>(PlayerController, TargetIndicatorClass);
+		TargetIndicatorWidget->AddToViewport(TargetIndicatorZOrder);
+	}
+	else
+	{
+		UE_LOG(LogMortarSim, Warning, TEXT("%s: TargetIndicatorClass is not set, the on-screen target marker will not show."), *GetName());
+	}
 }
 
 void AMortarSimHUD::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)

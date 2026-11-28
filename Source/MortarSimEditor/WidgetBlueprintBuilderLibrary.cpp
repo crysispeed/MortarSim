@@ -39,3 +39,12 @@ UWidget* UWidgetBlueprintBuilderLibrary::AddWidget(UWidgetBlueprint* WidgetBluep
 	FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(WidgetBlueprint);
 	return Widget;
 }
+
+UWidget* UWidgetBlueprintBuilderLibrary::FindWidget(UWidgetBlueprint* WidgetBlueprint, FName WidgetName)
+{
+	if (!IsValid(WidgetBlueprint) || !WidgetBlueprint->WidgetTree)
+	{
+		return nullptr;
+	}
+	return WidgetBlueprint->WidgetTree->FindWidget(WidgetName);
+}

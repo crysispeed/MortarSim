@@ -4,6 +4,7 @@
 #include "GameFramework/HUD.h"
 #include "MortarSimHUD.generated.h"
 
+class UTargetIndicatorUI;
 class UUserWidget;
 
 /** Which widget to show while the player controls a given pawn class. */
@@ -28,6 +29,7 @@ struct FPawnWidgetConfig
 /**
  * Client-only UI owner. Swaps the on-screen widget every time the player possesses a different pawn.
  * Adding a new pawn type only needs a new entry in PawnWidgets, no code change.
+ * The target indicator is shown on top of every screen, so it is created once and never swapped.
  */
 UCLASS()
 class MORTARSIM_API AMortarSimHUD : public AHUD
@@ -41,6 +43,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TArray<FPawnWidgetConfig> PawnWidgets;
 
+	/** On-screen marker over the marked target, visible on every screen. Set to WBP_TargetIndicator. */
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UTargetIndicatorUI> TargetIndicatorClass;
+
 private:
 	UFUNCTION()
 	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
@@ -51,4 +57,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UUserWidget> ActiveWidget;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTargetIndicatorUI> TargetIndicatorWidget;
 };

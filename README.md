@@ -14,7 +14,7 @@ One player operates the **Mortar**, the other the **Forward Observer** (spotter)
 | Mortar | UI | Initial speed (m/s) field, pitch slider 45–90° |
 | Mortar | **F** | Leave the mortar |
 | Observer | Mouse | Look through the binoculars |
-| Observer | **Mouse wheel** | Zoom (FOV 5–40°) |
+| Observer | **Mouse wheel** or **Q / E** | Zoom out / in (FOV 5–40°) |
 | Observer | **L** | Mark the point under the crosshair as the target |
 | Observer | **F** | Leave the binoculars |
 
@@ -29,7 +29,7 @@ Source/MortarSim
 ├── Abilities/      MortarFireAbility (GA_MortarFire), MarkTargetAbility (GA_MarkTarget)
 ├── Projectiles/    MortarProjectile
 ├── Targeting/      TargetMarker (local visual of the shared target)
-└── UI/             MortarUI, ForwardObserverUI, InteractionPromptUI (+ WBP layouts in /Game/MortarSim/UI)
+└── UI/             MortarUI, ForwardObserverUI, InteractionPromptUI, TargetIndicatorUI (+ WBP layouts in /Game/MortarSim/UI)
 ```
 
 **Possession.** The character's `InteractionComponent` finds stations by overlap and sends one Reliable Server RPC on F.
@@ -37,7 +37,9 @@ The server checks distance and occupancy, parks the character next to the statio
 and calls `Possess`. F inside a station re-possesses the character.
 
 **Each pawn brings its own controls and UI.** On possession the pawn asks the PlayerController to swap to its Input
-Mapping Context, and the HUD swaps the widget using a pawn-class → widget table.
+Mapping Context, and the HUD swaps the widget using a pawn-class → widget table. The target indicator (an on-screen
+marker over the marked target, with an arrow at the screen edge when it is out of view) is the one widget the HUD
+keeps on every screen.
 
 **Network model (both stations).**
 - Aiming (mortar yaw/pitch/speed, observer view) is applied locally right away and streamed to the server with an
@@ -54,7 +56,8 @@ Mapping Context, and the HUD swaps the widget using a pawn-class → widget tabl
 Two abilities, two cooldown effects, four native tags (`MortarSimGameplayTags`).
 
 **Performance notes.**
-- No actor ticks. Updates come from timers, overlaps and delegates.
+- No actor ticks. Updates come from timers, overlaps and delegates. The only per-frame code is the target indicator
+  widget, because it must follow the camera; it does nothing while no target is marked.
 - The trajectory preview is one instanced mesh (one draw call) and is only rebuilt when the aim changes.
 - Network rates are tuned: stations update at 30 Hz, RPCs only fire while input changes, and quantized vectors are used.
 
@@ -64,7 +67,8 @@ Run it once as **Play As Listen Server** and once as **Play As Client**.
 2. The second player presses F at the same mortar: refused ("in use"). They go to the observer instead.
 3. On the mortar, ← → turn it and stop at the limits. The dotted path updates live while changing pitch and speed.
 4. On the observer, the scope mask appears. The mouse wheel zooms. The coordinates and distance under the crosshair update.
-5. Press L: the red beam appears for both players, and the Mortar UI shows the target coordinates and distance at once.
+5. Press L: the red beam and the on-screen TARGET marker appear for both players, and the Mortar UI shows the target
+   coordinates and distance at once. Turn away from the target: the marker waits at the screen edge with an arrow.
 6. Fire with Space and with the button. The shell follows the arc in both windows, and the orange impact sphere appears at the same spot.
 7. Optional stress test: `Net PktLag=150`, `Net PktLoss=5`, `showdebug abilitysystem`, `stat net`.
 

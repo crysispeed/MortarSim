@@ -31,4 +31,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MortarSim|Editor")
 	static UWidget* AddWidget(UWidgetBlueprint* WidgetBlueprint, TSubclassOf<UWidget> WidgetClass, FName WidgetName,
 		UPanelWidget* Parent, bool bIsVariable);
+
+	/** Finds a widget in the Widget Blueprint's tree by name, or nullptr. Lets a script edit a layout that already exists. */
+	UFUNCTION(BlueprintCallable, Category = "MortarSim|Editor")
+	static UWidget* FindWidget(UWidgetBlueprint* WidgetBlueprint, FName WidgetName);
 };

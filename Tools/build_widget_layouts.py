@@ -208,8 +208,36 @@ if blueprint:
         stack(text_block, top=2.0, bottom=2.0)
 
     hint = add(blueprint, unreal.TextBlock, "ControlsHintText", readouts)
-    style_text(hint, "Mouse: look   Wheel: zoom   L: mark   F: leave", size=12, center=True, color=ACCENT_COLOR)
+    style_text(hint, "Mouse: look   Wheel or Q / E: zoom   L: mark   F: leave", size=12, center=True, color=ACCENT_COLOR)
     stack(hint, top=8.0)
+
+    finish(blueprint)
+
+# ---------------------------------------------------------------------------
+# WBP_TargetIndicator: diamond + distance over the marked target (the C++ moves it every frame)
+# ---------------------------------------------------------------------------
+
+blueprint = begin("WBP_TargetIndicator")
+if blueprint:
+    root = add(blueprint, unreal.CanvasPanel, "RootCanvas")
+
+    indicator = add(blueprint, unreal.VerticalBox, "TargetIndicator", root, bound=True)
+    indicator.set_visibility(unreal.SlateVisibility.HIT_TEST_INVISIBLE)
+    # Top-left anchor: the code places it with a render translation in screen units.
+    # Alignment puts the diamond (not the middle of the whole box) on the target.
+    place_on_canvas(indicator, anchor=(0.0, 0.0), alignment=(0.5, 0.25))
+
+    icon = add(blueprint, unreal.Image, "TargetIndicatorIcon", indicator)
+    icon.set_desired_size_override(unreal.Vector2D(18.0, 18.0))
+    icon.set_color_and_opacity(CROSSHAIR_COLOR)
+    icon.set_render_transform_angle(45.0)          # a square turned 45 degrees reads as a diamond
+    icon_slot = layout.slot_as_vertical_box_slot(icon)
+    icon_slot.set_horizontal_alignment(unreal.HorizontalAlignment.H_ALIGN_CENTER)
+    icon_slot.set_padding(unreal.Margin(0.0, 0.0, 0.0, 6.0))
+
+    label = add(blueprint, unreal.TextBlock, "TargetIndicatorText", indicator, bound=True)
+    style_text(label, "TARGET 0 m", size=16, center=True, color=CROSSHAIR_COLOR)
+    layout.slot_as_vertical_box_slot(label).set_horizontal_alignment(unreal.HorizontalAlignment.H_ALIGN_CENTER)
 
     finish(blueprint)
 

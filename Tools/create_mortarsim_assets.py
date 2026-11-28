@@ -104,13 +104,25 @@ def make_negate(outer, negate_x=True, negate_y=True, negate_z=True):
     return modifier
 
 
-def make_mapping(action, key_name, modifiers=None):
+def make_mapping(action, key_name, modifiers=None, triggers=None):
     mapping = unreal.EnhancedActionKeyMapping()
     mapping.set_editor_property("action", action)
     mapping.set_editor_property("key", make_key(key_name))
     if modifiers:
         mapping.set_editor_property("modifiers", modifiers)
+    if triggers:
+        mapping.set_editor_property("triggers", triggers)
     return mapping
+
+
+def make_zoom_key_trigger(outer):
+    """Pulse: one zoom step on press, then one every 0.1 s while held (a plain key would fire every frame).
+    Created like make_negate: set up in the transient package, then moved into the asset so it is saved with it."""
+    trigger = unreal.new_object(unreal.InputTriggerPulse)
+    trigger.set_editor_property("trigger_on_start", True)
+    trigger.set_editor_property("interval", 0.1)
+    trigger.rename(None, outer)
+    return trigger
 
 
 def find_component(blueprint, component_name):
@@ -220,6 +232,8 @@ imc_observer = load_or_create("IMC_ForwardObserver", INPUT_DIR, unreal.InputMapp
 set_mappings(imc_observer, [
     make_mapping(ia_observer_look, "Mouse2D"),
     make_mapping(ia_zoom, "MouseWheelAxis"),
+    make_mapping(ia_zoom, "E", triggers=[make_zoom_key_trigger(imc_observer)]),                                       # zoom in
+    make_mapping(ia_zoom, "Q", [make_negate(imc_observer)], triggers=[make_zoom_key_trigger(imc_observer)]),  # zoom out
     make_mapping(ia_mark_target, "L"),
     make_mapping(ia_exit_station, "F"),
 ])
@@ -321,6 +335,8 @@ def make_pawn_widget_entry(pawn_blueprint, widget_blueprint, show_mouse_cursor):
 wbp_prompt = create_widget_blueprint("WBP_InteractionPrompt", unreal.InteractionPromptUI)
 wbp_mortar = create_widget_blueprint("WBP_MortarUI", unreal.MortarUI)
 wbp_observer = create_widget_blueprint("WBP_ForwardObserverUI", unreal.ForwardObserverUI)
+wbp_target_indicator = create_widget_blueprint("WBP_TargetIndicator", unreal.TargetIndicatorUI)
+set_class_defaults(bp_hud, target_indicator_class=wbp_target_indicator.generated_class())
 set_class_defaults(bp_hud, pawn_widgets=[
     make_pawn_widget_entry(bp_character, wbp_prompt, False),
     make_pawn_widget_entry(bp_mortar, wbp_mortar, True),
@@ -423,7 +439,7 @@ set_static_mesh(bp_observer, "OpticsMesh", OPTICS_MESH)
 set_static_mesh(bp_projectile, "ProjectileMesh", SPHERE_MESH, scale=unreal.Vector(0.2, 0.2, 0.2))
 
 # Tall beam whose bottom sits on the marked point.
-marker_scale = unreal.Vector(0.3, 0.3, 30.0)
+marker_scale = unreal.Vector(1.5, 1.5, 30.0)   # 1.5 m wide, 30 m tall
 marker_component = set_static_mesh(bp_marker, "MarkerMesh", CYLINDER_MESH, scale=marker_scale, material=m_target_marker)
 if marker_component is not None:
     cylinder_bounds = asset_library.load_asset(CYLINDER_MESH).get_bounds()
