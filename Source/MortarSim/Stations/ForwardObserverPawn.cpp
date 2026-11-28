@@ -2,6 +2,7 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Core/MortarSimGameState.h"
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "MortarSimGameplayTags.h"
@@ -58,6 +59,7 @@ void AForwardObserverPawn::SetupPlayerInputComponent(UInputComponent* PlayerInpu
 		EnhancedInput->BindAction(LookAction, ETriggerEvent::Triggered, this, &AForwardObserverPawn::HandleLookInput);
 		EnhancedInput->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &AForwardObserverPawn::HandleZoomInput);
 		EnhancedInput->BindAction(MarkTargetAction, ETriggerEvent::Started, this, &AForwardObserverPawn::HandleMarkTargetInput);
+		EnhancedInput->BindAction(ClearTargetAction, ETriggerEvent::Started, this, &AForwardObserverPawn::HandleClearTargetInput);
 	}
 }
 
@@ -118,6 +120,16 @@ void AForwardObserverPawn::RequestMarkTarget()
 	ServerMarkTarget(ViewRotation);
 }
 
+void AForwardObserverPawn::HandleClearTargetInput()
+{
+	RequestClearTarget();
+}
+
+void AForwardObserverPawn::RequestClearTarget()
+{
+	ServerClearTarget();
+}
+
 // ---------------------------------------------------------------------------
 // Server RPCs
 // ---------------------------------------------------------------------------
@@ -132,6 +144,14 @@ void AForwardObserverPawn::ServerMarkTarget_Implementation(FRotator FinalRotatio
 	// Use exactly the rotation the player saw when pressing L, then let the ability trace on the server.
 	ApplyViewRotation(ClampViewRotation(FinalRotation));
 	TryActivateAbilityByTag(MortarSimGameplayTags::Ability_Observer_MarkTarget);
+}
+
+void AForwardObserverPawn::ServerClearTarget_Implementation()
+{
+	if (AMortarSimGameState* GameState = GetWorld()->GetGameState<AMortarSimGameState>())
+	{
+		GameState->Auth_ClearMarkedTarget();
+	}
 }
 
 // ---------------------------------------------------------------------------

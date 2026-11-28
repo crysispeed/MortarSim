@@ -16,6 +16,7 @@ One player operates the **Mortar**, the other the **Forward Observer** (spotter)
 | Observer | Mouse | Look through the binoculars |
 | Observer | **Mouse wheel** or **Q / E** | Zoom out / in (FOV 5–40°) |
 | Observer | **L** | Mark the point under the crosshair as the target |
+| Observer | **C** | Clear the marked target (removes the beam and the on-screen marker for both players) |
 | Observer | **F** | Leave the binoculars |
 
 ## Architecture
@@ -38,7 +39,7 @@ and calls `Possess`. F inside a station re-possesses the character.
 
 **Each pawn brings its own controls and UI.** On possession the pawn asks the PlayerController to swap to its Input
 Mapping Context, and the HUD swaps the widget using a pawn-class → widget table. The target indicator (an on-screen
-marker over the marked target, with an arrow at the screen edge when it is out of view) is the one widget the HUD
+marker over the marked target, waiting at the screen edge when it is out of view) is the one widget the HUD
 keeps on every screen.
 
 **Network model (both stations).**
@@ -68,7 +69,8 @@ Run it once as **Play As Listen Server** and once as **Play As Client**.
 3. On the mortar, ← → turn it and stop at the limits. The dotted path updates live while changing pitch and speed.
 4. On the observer, the scope mask appears. The mouse wheel zooms. The coordinates and distance under the crosshair update.
 5. Press L: the red beam and the on-screen TARGET marker appear for both players, and the Mortar UI shows the target
-   coordinates and distance at once. Turn away from the target: the marker waits at the screen edge with an arrow.
+   coordinates and distance at once. Turn away from the target: the marker waits at the screen edge on the target's side.
+   Press C: the beam, the on-screen marker and the Mortar UI target info disappear for both players.
 6. Fire with Space and with the button. The shell follows the arc in both windows, and the orange impact sphere appears at the same spot.
 7. Optional stress test: `Net PktLag=150`, `Net PktLoss=5`, `showdebug abilitysystem`, `stat net`.
 

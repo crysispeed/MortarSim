@@ -955,11 +955,21 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
 <article class="qa" data-refs="AMortarSimHUD UMortarUI AMortarSimGameState">
 <h4>Why is the on-screen target marker owned by the HUD and not by the pawns?</h4>
 <div class="a">
-<p>The beam in the world is 1.5 m wide, but from a few hundred metres it is only a few pixels. The case says the dropped marker must be visible to the operator, so there is also a widget (<code>UTargetIndicatorUI</code>) that draws a diamond and "TARGET 312 m" over the target. When the target is out of view it waits at the screen edge with an arrow ("&lt; TARGET 312 m") so the player knows which way to turn.</p>
+<p>The beam in the world is 1.5 m wide, but from a few hundred metres it is only a few pixels. The case says the dropped marker must be visible to the operator, so there is also a widget (<code>UTargetIndicatorUI</code>) that draws a diamond and "TARGET 312 m" over the target. When the target is out of view it waits at the nearest screen edge, on the target's side, so the player knows which way to turn. The clamp uses the widget's real size and alignment, so the whole box (not just its pivot) stays on screen.</p>
 <p>It should be visible on every screen: on foot, at the mortar and at the observer. Putting it in the pawns would copy the same code into three classes, or force a shared base class onto the character and the stations just for UI. Pawns are also replicated gameplay actors, and the project rule is that the HUD owns all UI. The widget needs nothing from the pawn anyway: the target comes from the GameState and the camera from the local player. So the HUD creates it once, above the per-pawn widget (higher Z order, so the observer's scope mask never hides it), and never swaps it.</p>
 <p>It is the only per-frame code in the project (<code>NativeTick</code>), because its screen position depends on the camera every frame. It returns early while no target is marked, and it moves the widget with a render translation, which skips a layout pass.</p>
 </div>
-<p class="say">One widget, owned by the HUD, on every screen. It reads the target from the GameState and the camera from the local player, so it does not care which pawn you control. Projection with ProjectWorldLocationToWidgetPosition, clamp to the screen edge, arrow when off-screen.</p>
+<p class="say">One widget, owned by the HUD, on every screen. It reads the target from the GameState and the camera from the local player, so it does not care which pawn you control. Projection with ProjectWorldLocationToWidgetPosition, clamp the whole box to the screen edge when off-screen.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn AMortarSimGameState UMarkTargetAbility">
+<h4>Why is clearing the target a plain Server RPC, while marking is a Gameplay Ability?</h4>
+<div class="a">
+<p>Marking does real work on the server: it traces from the observer's view, it has a cooldown, and it belongs to the station's abilities. That is what GAS is for.</p>
+<p>Clearing has no trace, no cooldown and nothing to validate beyond "is this the observer?". A Server RPC already answers that: Unreal only accepts it from the client that owns the observer pawn. The server then calls <code>Auth_ClearMarkedTarget</code> on the GameState, which resets <code>MarkedTarget</code> to its default (<code>bIsSet = false</code>) and runs the OnRep by hand for the listen-server host.</p>
+<p>Nothing else needed to change. Every listener (the beam, the on-screen marker, the Mortar UI, the Observer UI) already handles "no target", because that is the state the game starts in.</p>
+</div>
+<p class="say">An ability would be ceremony here: no trace, no cooldown, nothing to predict. An owned-pawn Server RPC is already authorised, and the GameState reset reuses the "no target" state every listener already handles.</p>
 </article>
 </div>
 
@@ -1423,7 +1433,7 @@ EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</p
       code: "void AMortarPawn::ServerFire_Implementation(const FMortarFireSolution& FinalSolution)\n{\n\t// Clamp again on the server: never trust values coming from a client.\n\tApplyFireSolution(FinalSolution);\n\tTryActivateAbilityByTag(MortarSimGameplayTags::Ability_Mortar_Fire);\n}\n\nFVector AMortarPawn::GetLaunchVelocity() const\n{\n\treturn MuzzlePoint->GetForwardVector() * FireSolution.LaunchSpeed;\n}",
       uses: [["AStationPawn", "inherits from it"], ["UTrajectoryPreviewComponent", "draws the dotted path"], ["UMortarFireAbility", "activates it by tag on the server"], ["MortarSimGameplayTags", "uses Ability.Mortar.Fire"]] },
     { id: "AForwardObserverPawn", lane: "stations", file: "Stations/ForwardObserverPawn", short: "Camera-on-tripod view, zoom, look-at trace, mark.",
-      runs: ["c", "s", "a"], role: "The spotter station. Mouse turns the view (pitch ±45°), the wheel (or Q / E) zooms the FOV 5–40°, a 0.1 s timer reports the point under the crosshair, and L asks the server to mark it.",
+      runs: ["c", "s", "a"], role: "The spotter station. Mouse turns the view (pitch ±45°), the wheel (or Q / E) zooms the FOV 5–40°, a 0.1 s timer reports the point under the crosshair, L asks the server to mark it, and C asks it to clear the mark.",
       points: ["ViewRotation replicated with COND_SkipOwner, streamed with Unreliable ServerUpdateViewRotation.", "Sensitivity scaled by FOV / MaxFOV.", "Zoom is local only.", "ServerMarkTarget(FinalRotation) (Reliable) → ability by tag.", "TraceView shared by the UI timer and the server ability.", "TripodMesh stays put; OpticsMesh on OpticsHeadPivot pans and tilts with the view. Both OwnerNoSee."],
       code: "void AForwardObserverPawn::ServerMarkTarget_Implementation(FRotator FinalRotation)\n{\n\tApplyViewRotation(ClampViewRotation(FinalRotation));\n\tTryActivateAbilityByTag(MortarSimGameplayTags::Ability_Observer_MarkTarget);\n}\n\nbool AForwardObserverPawn::TraceView(FHitResult& OutHit) const\n{\n\tconst FVector TraceStart = Camera->GetComponentLocation();\n\tconst FVector TraceEnd = TraceStart + Camera->GetForwardVector() * MaxTraceDistance;\n\tFCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ObserverViewTrace), false, this);\n\treturn GetWorld()->LineTraceSingleByChannel(OutHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams);\n}",
       uses: [["AStationPawn", "inherits from it"], ["UMarkTargetAbility", "activates it by tag on the server"], ["MortarSimGameplayTags", "uses Ability.Observer.MarkTarget"]] },

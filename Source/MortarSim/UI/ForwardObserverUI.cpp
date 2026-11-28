@@ -71,7 +71,7 @@ void UForwardObserverUI::HandleMarkedTargetChanged(const FMarkedTargetInfo& Targ
 		return;
 	}
 
-	MarkedTargetText->SetText(FText::Format(LOCTEXT("Marked", "Marked: {0}"), MortarSimUIFormat::LocationInMeters(TargetInfo.Location)));
+	MarkedTargetText->SetText(FText::Format(LOCTEXT("Marked", "Marked: {0}   (C: clear)"), MortarSimUIFormat::LocationInMeters(TargetInfo.Location)));
 }
 
 #undef LOCTEXT_NAMESPACE

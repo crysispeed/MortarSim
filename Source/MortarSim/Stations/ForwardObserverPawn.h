@@ -37,6 +37,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Observer")
 	void RequestMarkTarget();
 
+	/** Owning client: ask the server to remove the marked target. */
+	UFUNCTION(BlueprintCallable, Category = "Observer")
+	void RequestClearTarget();
+
 	float GetFieldOfView() const { return CurrentFieldOfView; }
 
 	/** Local only, every LookAtUpdateInterval seconds while controlled. */
@@ -89,6 +93,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> MarkTargetAction;
 
+	/** Removes the marked target (C). */
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UInputAction> ClearTargetAction;
+
 	// Settings --------------------------------------------------------------
 
 	/** Degrees turned per mouse unit at the widest zoom. */
@@ -127,11 +135,12 @@ private:
 	void HandleLookInput(const FInputActionValue& Value);
 	void HandleZoomInput(const FInputActionValue& Value);
 	void HandleMarkTargetInput();
+	void HandleClearTargetInput();
 
 	FRotator ClampViewRotation(const FRotator& Rotation) const;
 	void ApplyViewRotation(const FRotator& NewRotation);
 
-	/** Turns the camera (yaw + pitch) and the tripod (yaw only) to ViewRotation. */
+	/** Turns the view camera and the camera on the tripod head (yaw + pitch) to ViewRotation. */
 	void UpdateViewVisuals();
 	void UpdateLookAtInfo();
 
@@ -140,6 +149,10 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void ServerMarkTarget(FRotator FinalRotation);
+
+	/** Reliable: a key press, sent once. Only the observer's owner can call it, so only the observer clears the target. */
+	UFUNCTION(Server, Reliable)
+	void ServerClearTarget();
 
 	UFUNCTION()
 	void OnRep_ViewRotation();

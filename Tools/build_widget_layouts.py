@@ -208,7 +208,7 @@ if blueprint:
         stack(text_block, top=2.0, bottom=2.0)
 
     hint = add(blueprint, unreal.TextBlock, "ControlsHintText", readouts)
-    style_text(hint, "Mouse: look   Wheel or Q / E: zoom   L: mark   F: leave", size=12, center=True, color=ACCENT_COLOR)
+    style_text(hint, "Mouse: look   Wheel or Q / E: zoom   L: mark   C: clear   F: leave", size=12, center=True, color=ACCENT_COLOR)
     stack(hint, top=8.0)
 
     finish(blueprint)

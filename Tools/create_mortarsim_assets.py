@@ -5,7 +5,7 @@ Run inside the Unreal Editor:  Tools -> Execute Python Script... -> pick this fi
 Safe to run again: existing assets are reused, their defaults are re-applied.
 
 Creates under /Game/MortarSim:
-  Input/Actions   IA_Interact, IA_ExitStation, IA_MortarRotate, IA_Fire, IA_ObserverLook, IA_Zoom, IA_MarkTarget
+  Input/Actions   IA_Interact, IA_ExitStation, IA_MortarRotate, IA_Fire, IA_ObserverLook, IA_Zoom, IA_MarkTarget, IA_ClearTarget
   Input           IMC_Character, IMC_Mortar, IMC_ForwardObserver
   Abilities       GE_MortarFireCooldown, GE_MarkTargetCooldown, GA_MortarFire, GA_MarkTarget
   Blueprints      BP_MortarSimGameMode, BP_MortarSimHUD, BP_MortarSimCharacter, BP_MortarPawn,
@@ -195,6 +195,7 @@ ia_fire = create_input_action("IA_Fire", BOOL)
 ia_observer_look = create_input_action("IA_ObserverLook", AXIS_2D)
 ia_zoom = create_input_action("IA_Zoom", AXIS_1D)
 ia_mark_target = create_input_action("IA_MarkTarget", BOOL)
+ia_clear_target = create_input_action("IA_ClearTarget", BOOL)
 
 # Template actions we reuse for walking around.
 ia_move = asset_library.load_asset("/Game/Input/Actions/IA_Move")
@@ -235,6 +236,7 @@ set_mappings(imc_observer, [
     make_mapping(ia_zoom, "E", triggers=[make_zoom_key_trigger(imc_observer)]),                                       # zoom in
     make_mapping(ia_zoom, "Q", [make_negate(imc_observer)], triggers=[make_zoom_key_trigger(imc_observer)]),  # zoom out
     make_mapping(ia_mark_target, "L"),
+    make_mapping(ia_clear_target, "C"),
     make_mapping(ia_exit_station, "F"),
 ])
 
@@ -303,7 +305,8 @@ set_class_defaults(bp_observer,
                    exit_station_action=ia_exit_station,
                    look_action=ia_observer_look,
                    zoom_action=ia_zoom,
-                   mark_target_action=ia_mark_target)
+                   mark_target_action=ia_mark_target,
+                   clear_target_action=ia_clear_target)
 
 bp_marker = create_blueprint("BP_TargetMarker", BLUEPRINTS_DIR, unreal.TargetMarker)
 

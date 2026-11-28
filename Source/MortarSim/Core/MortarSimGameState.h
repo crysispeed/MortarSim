@@ -47,6 +47,9 @@ public:
 	/** Server only. Stores a new marked target and notifies every listener. */
 	void Auth_SetMarkedTarget(const FVector& TargetLocation, float DistanceFromObserver);
 
+	/** Server only. Removes the marked target; every listener hides it (marker beam, on-screen marker, UI text). */
+	void Auth_ClearMarkedTarget();
+
 	const FMarkedTargetInfo& GetMarkedTarget() const { return MarkedTarget; }
 
 	/** Fires on every machine (server and clients) when the marked target changes. */

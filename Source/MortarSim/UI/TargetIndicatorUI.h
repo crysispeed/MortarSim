@@ -12,7 +12,7 @@ struct FMarkedTargetInfo;
 /**
  * On-screen marker over the marked target, shown on every screen (on foot, mortar, observer).
  * The beam in the world gets tiny far away; this marker stays readable at any range.
- * When the target is out of view, the marker waits at the screen edge with an arrow pointing to it.
+ * When the target is out of view, the marker waits at the nearest screen edge, on the side the target is on.
  *
  * The HUD creates it once and keeps it on screen. Layout lives in WBP_TargetIndicator.
  */
@@ -35,13 +35,13 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UWidget> TargetIndicator;
 
-	/** Distance from the player's view, with "<" or ">" when the target is off the side of the screen. */
+	/** "TARGET 312 m": the distance from the player's view. */
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> TargetIndicatorText;
 
-	/** How close to the screen edge the marker may go when the target is out of view (UI units). */
+	/** Gap kept between the marker's box and the screen edge when the target is out of view (UI units). */
 	UPROPERTY(EditDefaultsOnly, Category = "Target Indicator")
-	float EdgeMargin = 60.0f;
+	float EdgeMargin = 20.0f;
 
 private:
 	UFUNCTION()

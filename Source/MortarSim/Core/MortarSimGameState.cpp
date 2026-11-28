@@ -44,6 +44,15 @@ void AMortarSimGameState::Auth_SetMarkedTarget(const FVector& TargetLocation, fl
 	OnRep_MarkedTarget();
 }
 
+void AMortarSimGameState::Auth_ClearMarkedTarget()
+{
+	check(HasAuthority());
+
+	// A default FMarkedTargetInfo has bIsSet = false, which every listener already treats as "no target".
+	MarkedTarget = FMarkedTargetInfo();
+	OnRep_MarkedTarget();
+}
+
 void AMortarSimGameState::OnRep_MarkedTarget()
 {
 	OnMarkedTargetChanged.Broadcast(MarkedTarget);
