@@ -1,0 +1,54 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "MortarSimHUD.generated.h"
+
+class UUserWidget;
+
+/** Which widget to show while the player controls a given pawn class. */
+USTRUCT(BlueprintType)
+struct FPawnWidgetConfig
+{
+	GENERATED_BODY()
+
+	/** Pawn class this entry applies to (child classes match too). */
+	UPROPERTY(EditAnywhere, Category = "UI")
+	TSubclassOf<APawn> PawnClass;
+
+	/** Widget created while controlling that pawn. */
+	UPROPERTY(EditAnywhere, Category = "UI")
+	TSubclassOf<UUserWidget> WidgetClass;
+
+	/** True for UIs that need the mouse (e.g. the Mortar UI with slider and button). */
+	UPROPERTY(EditAnywhere, Category = "UI")
+	bool bShowMouseCursor = false;
+};
+
+/**
+ * Client-only UI owner. Swaps the on-screen widget every time the player possesses a different pawn.
+ * Adding a new pawn type only needs a new entry in PawnWidgets, no code change.
+ */
+UCLASS()
+class MORTARSIM_API AMortarSimHUD : public AHUD
+{
+	GENERATED_BODY()
+
+protected:
+	virtual void BeginPlay() override;
+
+	/** Pawn class -> widget table. Filled in BP_MortarSimHUD. */
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TArray<FPawnWidgetConfig> PawnWidgets;
+
+private:
+	UFUNCTION()
+	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
+
+	void ShowWidgetForPawn(APawn* Pawn);
+	const FPawnWidgetConfig* FindConfigForPawn(const APawn* Pawn) const;
+	void ApplyInputMode(bool bShowMouseCursor);
+
+	UPROPERTY(Transient)
+	TObjectPtr<UUserWidget> ActiveWidget;
+};

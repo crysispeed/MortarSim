@@ -1,0 +1,10 @@
+#include "MortarSimGameplayTags.h"
+
+namespace MortarSimGameplayTags
+{
+	UE_DEFINE_GAMEPLAY_TAG(Ability_Mortar_Fire, "Ability.Mortar.Fire");
+	UE_DEFINE_GAMEPLAY_TAG(Ability_Observer_MarkTarget, "Ability.Observer.MarkTarget");
+
+	UE_DEFINE_GAMEPLAY_TAG(Cooldown_Mortar_Fire, "Cooldown.Mortar.Fire");
+	UE_DEFINE_GAMEPLAY_TAG(Cooldown_Observer_MarkTarget, "Cooldown.Observer.MarkTarget");
+}

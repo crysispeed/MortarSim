@@ -1,0 +1,24 @@
+# Unreal generated
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+*.sln
+
+# IDEs
+.vs/
+.idea/
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Leftover source files of the removed 5.8 Telescope asset
+SourceArt/
+DESCRIPTION_FAB.md
+
+# OS
+Thumbs.db
+.DS_Store

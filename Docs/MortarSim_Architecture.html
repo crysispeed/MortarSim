@@ -1,0 +1,1723 @@
+<title>MortarSim Field Manual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a fire-direction "field manual" — plotting-board header, class map with linked highlights, swimlane flows, then a long Q&A reference. */
+:root {
+  --bg: #eef0e8;
+  --surface: #f8f9f4;
+  --surface-2: #e4e8dc;
+  --ink: #1b231e;
+  --muted: #56625a;
+  --line: #c8cfc0;
+  --accent: #4a5d23;
+  --accent-soft: #dfe6cf;
+  --client: #2563a8;
+  --client-soft: #dde8f5;
+  --server: #b8460f;
+  --server-soft: #f6e2d6;
+  --all: #2f7d4b;
+  --all-soft: #dcefe2;
+  --code-bg: #e6eadf;
+  --font-display: "Saira Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111612; --surface: #172019; --surface-2: #1e2a21; --ink: #e3e8de; --muted: #9aa69c; --line: #2d3a30;
+    --accent: #a9c46a; --accent-soft: #263219; --client: #74abe9; --client-soft: #17283b; --server: #f08a4b; --server-soft: #3a2014;
+    --all: #6ccb8e; --all-soft: #15301f; --code-bg: #0c110d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111612; --surface: #172019; --surface-2: #1e2a21; --ink: #e3e8de; --muted: #9aa69c; --line: #2d3a30;
+  --accent: #a9c46a; --accent-soft: #263219; --client: #74abe9; --client-soft: #17283b; --server: #f08a4b; --server-soft: #3a2014;
+  --all: #6ccb8e; --all-soft: #15301f; --code-bg: #0c110d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h2 { font-size: 1.9rem; font-weight: 700; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+h4 { font-size: 1rem; margin: 0; line-height: 1.4; }
+p { margin: 0; }
+code, pre { font-family: var(--font-mono); font-size: 0.86em; }
+:not(pre) > code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; margin: 0; line-height: 1.5; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* Header */
+header.top { background: var(--surface); border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: -1px -1px; }
+header.top .wrap { padding-block: 40px 28px; display: grid; gap: 18px; }
+header.top .inner { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; display: grid; gap: 14px; max-width: 900px; }
+header.top h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: 0.01em; }
+header.top .lede { color: var(--muted); max-width: 68ch; }
+.rangecard { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.rangecard div { padding: 8px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
+.rangecard b { display: block; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; font-size: 1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+nav.toc a { text-decoration: none; color: var(--ink); font-size: 0.88rem; font-weight: 500; padding: 5px 10px; border-radius: 4px; white-space: nowrap; }
+nav.toc a:hover { background: var(--surface-2); }
+
+section.block { padding-block: 48px 8px; scroll-margin-top: 56px; }
+section.block > .wrap > header { display: grid; gap: 6px; margin-bottom: 22px; max-width: 75ch; }
+section.block > .wrap > header p { color: var(--muted); }
+
+/* Machine badges */
+.m { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; font-weight: 500; white-space: nowrap; }
+.m::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.m.c { color: var(--client); background: var(--client-soft); }
+.m.s { color: var(--server); background: var(--server-soft); }
+.m.a { color: var(--all); background: var(--all-soft); }
+
+/* Class map */
+.map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.lane { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.lane > .label { padding: 0 2px 2px; border-bottom: 2px solid var(--line); }
+.card { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; cursor: pointer; display: grid; gap: 3px; min-width: 0; transition: border-color .12s, background .12s; }
+.card:hover { border-color: var(--accent); }
+.card .n { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; overflow-wrap: anywhere; }
+.card .d { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+.card.sel { border: 2px solid var(--accent); background: var(--accent-soft); padding: 8px 10px; }
+.card.out { border: 2px solid var(--accent); padding: 8px 10px; }
+.card.in { border: 2px dashed var(--accent); padding: 8px 10px; }
+.map.focus .card:not(.sel):not(.out):not(.in) { opacity: 0.42; }
+.maplegend { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0 10px; font-size: 0.82rem; color: var(--muted); }
+.maplegend span { display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 18px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.sel { background: var(--accent-soft); border: 2px solid var(--accent); }
+.sw.out { border: 2px solid var(--accent); }
+.sw.in { border: 2px dashed var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; display: grid; gap: 14px; margin-top: 6px; }
+.panel .head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.panel .head h3 { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 500; }
+.panel .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.links { display: grid; gap: 6px; }
+.links button { font: inherit; font-size: 0.86rem; text-align: left; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; cursor: pointer; display: flex; gap: 8px; flex-wrap: wrap; }
+.links button:hover { border-color: var(--accent); }
+.links button b { font-family: var(--font-mono); font-weight: 500; }
+.links .dir { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); min-width: 3.4em; }
+
+/* Flows */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.tabs button { font: inherit; font-size: 0.88rem; font-weight: 500; padding: 7px 13px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.flowintro { color: var(--muted); margin-bottom: 14px; max-width: 75ch; }
+.swim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; }
+.swim .lanehead { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 46px); z-index: 2; padding: 6px 0; background: var(--bg); }
+.step { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 5px; padding: 9px 12px; display: grid; gap: 4px; min-width: 0; }
+.step.c { grid-column: 1; border-left-color: var(--client); }
+.step.s { grid-column: 2; border-left-color: var(--server); }
+.step.a { grid-column: 1 / span 3; border-left-color: var(--all); }
+.step.cs { grid-column: 1 / span 2; border-left-color: var(--client); background: linear-gradient(90deg, var(--client-soft), var(--server-soft)); }
+.step.o { grid-column: 3; border-left-color: var(--all); }
+.step .t { font-weight: 600; font-size: 0.92rem; display: flex; gap: 8px; align-items: baseline; }
+.step .t .num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step .x { font-size: 0.85rem; color: var(--muted); }
+.step .f { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); overflow-wrap: anywhere; }
+.step .lb { display: none; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.87rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+td code { white-space: nowrap; }
+.rel { font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+.rel.r { background: var(--server-soft); color: var(--server); }
+.rel.u { background: var(--client-soft); color: var(--client); }
+.rel.p { background: var(--all-soft); color: var(--all); }
+
+/* TODO cards */
+.todos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 14px; }
+.todo { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.todo .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.todo .head .k { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.todo ol, .todo ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; font-size: 0.92rem; }
+
+/* Q&A */
+.qa-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.qa-index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px); display: grid; gap: 2px; font-size: 0.86rem; }
+.qa-index a { text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 4px; display: flex; justify-content: space-between; gap: 8px; }
+.qa-index a:hover { background: var(--surface-2); }
+.qa-index a span { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qa-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.qa-tools input { font: inherit; padding: 8px 12px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: min(100%, 420px); }
+.qa-tools .count { font-size: 0.85rem; color: var(--muted); }
+.qa-group { display: grid; gap: 12px; margin-bottom: 34px; scroll-margin-top: 60px; }
+.qa-group > h3 { padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+.qa-group > p.gi { color: var(--muted); font-size: 0.92rem; max-width: 75ch; }
+.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 16px 20px; display: grid; gap: 10px; min-width: 0; }
+.qa h4 { font-family: var(--font-body); font-weight: 600; font-size: 1.02rem; }
+.qa h4::before { content: "Q  "; font-family: var(--font-mono); color: var(--accent); font-weight: 500; }
+.qa .a { display: grid; gap: 9px; max-width: 78ch; }
+.qa .a ul, .qa .a ol { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+.qa .say { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; border-radius: 0 5px 5px 0; font-size: 0.93rem; }
+.qa .say::before { content: "Say it in the interview: "; font-weight: 600; }
+.qa .refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.empty { color: var(--muted); padding: 20px 0; }
+
+/* Glossary */
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+.gloss div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 11px 14px; display: grid; gap: 3px; font-size: 0.9rem; min-width: 0; }
+.gloss dt { font-family: var(--font-mono); font-weight: 500; font-size: 0.86rem; }
+.gloss dd { margin: 0; color: var(--muted); }
+
+footer { padding-block: 40px 60px; color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 980px) {
+  .map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qa-layout { grid-template-columns: minmax(0, 1fr); }
+  .qa-index { position: static; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+@media (max-width: 700px) {
+  .panel .cols { grid-template-columns: minmax(0, 1fr); }
+  .swim { grid-template-columns: minmax(0, 1fr); }
+  .swim .lanehead { display: none; }
+  .step.c, .step.s, .step.a, .step.cs, .step.o { grid-column: 1; }
+  .step .lb { display: flex; gap: 6px; flex-wrap: wrap; }
+}
+@media (max-width: 460px) { .map { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="inner">
+      <span class="label">UE 5.7 · C++ · Listen Server &amp; Client · GAS + Enhanced Input</span>
+      <h1>MortarSim Field Manual</h1>
+      <p class="lede">How the two-player mortar simulation is built: which class does what, how a key press travels from one machine to the server and back to everyone, and why each decision was made. Written so you can explain every line in the interview.</p>
+      <div class="rangecard" aria-label="Simulation limits">
+        <div><span class="label">Yaw</span><b>±45°</b></div>
+        <div><span class="label">Pitch</span><b>45–90°</b></div>
+        <div><span class="label">Muzzle speed</span><b>10–80 m/s</b></div>
+        <div><span class="label">Max range @45°</span><b>≈ 652 m</b></div>
+        <div><span class="label">Scope FOV</span><b>5–40°</b></div>
+        <div><span class="label">Cooldowns</span><b>2.0 s / 0.5 s</b></div>
+      </div>
+      <div class="legend">
+        <span class="label">Where code runs:</span>
+        <span class="m c">Owning client</span>
+        <span class="m s">Server</span>
+        <span class="m a">Everyone</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#map">Class map</a>
+    <a href="#flows">Flows</a>
+    <a href="#network">Network table</a>
+    <a href="#todos">Your 7 TODOs</a>
+    <a href="#decisions">Why we decided</a>
+    <a href="#glossary">Glossary</a>
+  </div>
+</nav>
+
+<main>
+<!-- ============================== CLASS MAP ============================== -->
+<section class="block" id="map">
+  <div class="wrap">
+    <header>
+      <span class="label">Section 1</span>
+      <h2>Class map</h2>
+      <p>Every C++ class in <code>Source/MortarSim</code>, grouped by job. Click a class to see what it does, where it runs, a real snippet, and which classes it talks to. The classes it uses get a solid outline; the classes that use it get a dashed one.</p>
+    </header>
+    <div class="map" id="mapGrid"></div>
+    <div class="maplegend">
+      <span><i class="sw sel"></i>Selected</span>
+      <span><i class="sw out"></i>Selected uses this</span>
+      <span><i class="sw in"></i>This uses the selected</span>
+    </div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============================== FLOWS ============================== -->
+<section class="block" id="flows">
+  <div class="wrap">
+    <header>
+      <span class="label">Section 2</span>
+      <h2>Flows, step by step</h2>
+      <p>Each flow follows one action across the network. The left column is the machine of the player who pressed the key, the middle is the server, the right is everyone else. On a listen server the host plays both the client and server columns on one machine.</p>
+    </header>
+    <div class="tabs" role="tablist" id="flowTabs"></div>
+    <p class="flowintro" id="flowIntro"></p>
+    <div class="swim" id="swim"></div>
+  </div>
+</section>
+
+<!-- ============================== NETWORK TABLE ============================== -->
+<section class="block" id="network">
+  <div class="wrap">
+    <header>
+      <span class="label">Section 3</span>
+      <h2>Everything that crosses the network</h2>
+      <p>Seven RPCs, a handful of replicated properties, and a deliberate list of things that are kept local. If an interviewer asks "what goes over the wire?", this table is the full answer.</p>
+    </header>
+    <h3 style="margin-bottom:10px">RPCs (function calls sent to another machine)</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>RPC</th><th>Class</th><th>Direction</th><th>Reliability</th><th>Sends</th><th>Why this way</th></tr></thead>
+        <tbody>
+          <tr><td><code>ServerInteract</code></td><td>UInteractionComponent</td><td>Client → Server</td><td><span class="rel r">Reliable</span></td><td>Target actor</td><td>One F press. Losing it would make the key feel broken. Server re-checks distance and occupancy.</td></tr>
+          <tr><td><code>ServerExitStation</code></td><td>AStationPawn</td><td>Client → Server</td><td><span class="rel r">Reliable</span></td><td>Nothing</td><td>One F press to leave. Must arrive.</td></tr>
+          <tr><td><code>ServerUpdateFireSolution</code></td><td>AMortarPawn</td><td>Client → Server</td><td><span class="rel u">Unreliable</span></td><td>Yaw, pitch, speed</td><td>Sent every frame while aiming. Each packet carries the full state, so a lost one is replaced by the next.</td></tr>
+          <tr><td><code>ServerFire</code></td><td>AMortarPawn</td><td>Client → Server</td><td><span class="rel r">Reliable</span></td><td>Final yaw, pitch, speed</td><td>A shot must never be lost. Carries the solution so the server fires exactly what the player saw.</td></tr>
+          <tr><td><code>ServerUpdateViewRotation</code></td><td>AForwardObserverPawn</td><td>Client → Server</td><td><span class="rel u">Unreliable</span></td><td>View rotation</td><td>Cosmetic stream so others see the observer camera turn.</td></tr>
+          <tr><td><code>ServerMarkTarget</code></td><td>AForwardObserverPawn</td><td>Client → Server</td><td><span class="rel r">Reliable</span></td><td>Final view rotation</td><td>One L press. Server traces itself from this rotation.</td></tr>
+          <tr><td><code>MulticastImpact</code></td><td>AMortarProjectile</td><td>Server → Everyone</td><td><span class="rel r">Reliable</span></td><td>Impact point (NetQuantize)</td><td>Happens once per shot and everyone must see it at the same spot.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin:24px 0 10px">Replicated state (variables the server keeps in sync)</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Property</th><th>Class</th><th>Condition</th><th>OnRep</th><th>Who reads it</th></tr></thead>
+        <tbody>
+          <tr><td><code>bIsOccupied</code></td><td>AStationPawn</td><td>Everyone</td><td>No</td><td>Prompt text "Mortar is in use" on every machine.</td></tr>
+          <tr><td><code>FireSolution</code></td><td>AMortarPawn</td><td><code>COND_SkipOwner</code></td><td><code>OnRep_FireSolution</code></td><td>Other players: turn the barrel.</td></tr>
+          <tr><td><code>ViewRotation</code></td><td>AForwardObserverPawn</td><td><code>COND_SkipOwner</code></td><td><code>OnRep_ViewRotation</code></td><td>Other players: pan and tilt the camera on its tripod head.</td></tr>
+          <tr><td><code>MarkedTarget</code></td><td>AMortarSimGameState</td><td>Everyone</td><td><code>OnRep_MarkedTarget</code> (+ manual on server)</td><td>Mortar UI, Observer UI, every TargetMarker.</td></tr>
+          <tr><td>Movement (location + velocity)</td><td>AMortarProjectile</td><td><code>SetReplicateMovement(true)</code></td><td><code>PostNetReceiveVelocity</code></td><td>Clients simulate the same arc.</td></tr>
+          <tr><td>Character movement</td><td>AMortarSimCharacter</td><td>Built into ACharacter</td><td>—</td><td>Others see the operator standing at the station.</td></tr>
+          <tr><td>Ability System state</td><td>UAbilitySystemComponent</td><td><code>Mixed</code> mode</td><td>—</td><td>Cooldown effects go to the operator, tags to everyone.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin:24px 0 10px">Kept local on purpose (zero network cost)</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Thing</th><th>Why it stays on one machine</th></tr></thead>
+        <tbody>
+          <tr><td>Trajectory preview dots</td><td>Only the operator should see them. Computed from the replicated aim on that machine.</td></tr>
+          <tr><td>Scope zoom (<code>CurrentFieldOfView</code>)</td><td>A personal view setting. Nobody else's screen depends on it.</td></tr>
+          <tr><td>Look-at coordinates in the observer UI</td><td>A local line trace every 0.1 s. Only the observer reads it.</td></tr>
+          <tr><td>TargetMarker actor</td><td>The GameState spawns one local copy on each machine with a screen, and each copy moves itself when the replicated GameState data changes. Data replicates once, visuals are local.</td></tr>
+          <tr><td>HUD and all widgets</td><td>UI only exists on the machine that shows it. The server never creates widgets for remote players.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TODOS ============================== -->
+<section class="block" id="todos">
+  <div class="wrap">
+    <header>
+      <span class="label">Section 4</span>
+      <h2>Your 7 TODOs, line by line</h2>
+      <p>The parts you wrote. All seven are correct and reviewed. For each one: the final code, what every line does, and the question you are most likely to be asked.</p>
+    </header>
+    <div class="todos">
+
+      <article class="todo">
+        <div class="head"><h3>1 · Clamp the fire solution</h3><span class="k">MortarPawn.cpp · ClampFireSolution</span></div>
+<pre>FMortarFireSolution ClampedSolution = Solution;
+ClampedSolution.YawOffset = FMath::Clamp(ClampedSolution.YawOffset, -MaxYawOffset, MaxYawOffset);
+ClampedSolution.Pitch = FMath::Clamp(ClampedSolution.Pitch, MinPitch, MaxPitch);
+ClampedSolution.LaunchSpeed = FMath::Clamp(ClampedSolution.LaunchSpeed, MinLaunchSpeed, MaxLaunchSpeed);
+return ClampedSolution;</pre>
+        <ol>
+          <li>Copy the input. The function is <code>const</code> and returns a new value, so it never changes the pawn by itself. That makes it safe to call anywhere.</li>
+          <li><code>FMath::Clamp(Value, Min, Max)</code> returns Min if Value is smaller, Max if larger, otherwise Value.</li>
+          <li>Yaw is symmetric: −45° to +45° around the direction the mortar was placed in the level.</li>
+          <li>Pitch 45–90° is the case requirement (section 2.4.1). It starts at 45°: the flattest allowed angle and also the longest-range one. Speed is 1000–8000 cm/s (10–80 m/s).</li>
+        </ol>
+        <p><b>Likely question:</b> "Why clamp twice?" The client clamps so the player sees valid values at once. The server clamps again in <code>ServerFire</code> and <code>ServerUpdateFireSolution</code> because a modified client could send any number. One function used on both sides means the rules can never drift apart.</p>
+      </article>
+
+      <article class="todo">
+        <div class="head"><h3>2 · Store the marked target</h3><span class="k">MortarSimGameState.cpp · Auth_SetMarkedTarget</span></div>
+<pre>check(HasAuthority());
+MarkedTarget.Location = TargetLocation;
+MarkedTarget.DistanceFromObserver = DistanceFromObserver;
+MarkedTarget.bIsSet = true;
+OnRep_MarkedTarget();</pre>
+        <ol>
+          <li><code>check</code> crashes in development if a client ever calls this. The <code>Auth_</code> prefix says the same thing to the reader.</li>
+          <li>Writing the replicated struct marks it dirty. The engine sends it to every client on the next net update.</li>
+          <li><code>bIsSet</code> lets readers tell "no target yet" from "target at (0,0,0)".</li>
+          <li>The manual <code>OnRep_MarkedTarget()</code> call is the key line. OnRep functions only run on clients, when a new value arrives. The listen-server host is a player too, so without this call the host's UI and marker would never update.</li>
+        </ol>
+        <p><b>Likely question:</b> "Why not just broadcast the delegate here?" Calling the OnRep keeps one code path for "the target changed", whether you are a client or the server. If you add logic to the OnRep later, the server gets it for free.</p>
+      </article>
+
+      <article class="todo">
+        <div class="head"><h3>3 · Validate the interaction on the server</h3><span class="k">InteractionComponent.cpp · ServerInteract_Implementation</span></div>
+<pre>if (FVector::Dist(OwnerPawn->GetActorLocation(), TargetActor->GetActorLocation()) > MaxInteractionDistance)
+{
+    return;
+}
+if (!Interactable->CanInteract(OwnerPawn))
+{
+    return;
+}
+Interactable->Interact(OwnerPawn);</pre>
+        <ol>
+          <li><code>_Implementation</code> is the body of a Server RPC. It runs on the server when the client calls <code>ServerInteract</code>.</li>
+          <li>Distance check: a cheating client could send "interact with the mortar" from across the map. 500 cm is a little more than the 250 cm trigger sphere, so honest players never fail it.</li>
+          <li><code>CanInteract</code> returns false when the station is occupied.</li>
+          <li>Only when both pass does <code>Interact</code> run, which possesses the station.</li>
+        </ol>
+        <p><b>Likely question:</b> "What if both players press F in the same frame?" The server runs RPCs one after another on the game thread. The first one possesses the station, and <code>PossessedBy</code> sets <code>bIsOccupied = true</code> right away. The second RPC then sees <code>CanInteract == false</code> and returns. No lock needed. Bonus: <code>FVector::DistSquared</code> compared with <code>MaxInteractionDistance * MaxInteractionDistance</code> skips a square root.</p>
+      </article>
+
+      <article class="todo">
+        <div class="head"><h3>4 · Give clients the projectile's velocity</h3><span class="k">MortarProjectile.cpp · PostNetReceiveVelocity</span></div>
+<pre>Super::PostNetReceiveVelocity(NewVelocity);
+ProjectileMovement->Velocity = NewVelocity;</pre>
+        <ol>
+          <li>The engine calls this on clients whenever replicated movement (location + velocity) arrives for this actor.</li>
+          <li>On the server, <code>InitLaunchVelocity</code> set the movement component's velocity. On a client that never happened: the client's copy of the shell starts with zero velocity.</li>
+          <li>Copying the replicated velocity into <code>ProjectileMovement</code> lets the client's movement component simulate the same parabola (gravity included) between network updates.</li>
+        </ol>
+        <p><b>Likely question:</b> "What happens without it?" The shell on clients would hang in the air and jump each time a position update arrives, instead of flying smoothly.</p>
+      </article>
+
+      <article class="todo">
+        <div class="head"><h3>5 · Scope zoom</h3><span class="k">ForwardObserverPawn.cpp · HandleZoomInput</span></div>
+<pre>const float ZoomAxis = Value.Get&lt;float&gt;();   // +1 wheel up, -1 wheel down
+CurrentFieldOfView = FMath::Clamp(CurrentFieldOfView - (ZoomAxis * ZoomStep), MinFieldOfView, MaxFieldOfView);
+Camera->SetFieldOfView(CurrentFieldOfView);
+OnZoomChanged.Broadcast(CurrentFieldOfView);</pre>
+        <ol>
+          <li><code>IA_Zoom</code> is an Axis1D action bound to the mouse wheel, so the value is a float: +1 per notch up, −1 per notch down.</li>
+          <li>A smaller field of view means a stronger zoom, so we subtract: wheel up makes the FOV narrower. Each notch is 2°, clamped to 5–40°.</li>
+          <li><code>SetFieldOfView</code> applies it to the camera right away.</li>
+          <li>The broadcast tells the observer UI to update its "FOV: 20.0 deg" text. The pawn does not know the UI exists.</li>
+        </ol>
+        <p><b>Likely question:</b> "Why is zoom not replicated?" It only changes what this player sees. Nobody else's screen or gameplay depends on it, so sending it would waste bandwidth.</p>
+      </article>
+
+      <article class="todo">
+        <div class="head"><h3>6 · Show the target to the operator</h3><span class="k">MortarUI.cpp · HandleTargetChanged</span></div>
+<pre>const float DistanceFromMortar = FVector::Dist(Mortar->GetActorLocation(), TargetInfo.Location);
+
+TargetCoordinatesText->SetText(MortarSimUIFormat::LocationInMeters(TargetInfo.Location));
+TargetDistanceText->SetText(FText::Format(LOCTEXT("TargetDistance", "Distance: {0}  (observer: {1})"),
+    MortarSimUIFormat::DistanceInMeters(DistanceFromMortar),
+    MortarSimUIFormat::DistanceInMeters(TargetInfo.DistanceFromObserver)));</pre>
+        <ol>
+          <li>The GameState only stores the observer's distance. The operator needs the distance from the mortar, so the UI computes it locally from two positions it already has. No extra network data.</li>
+          <li>Unreal units are centimeters. <code>MortarSimUIFormat</code> divides by 100 and formats one decimal, so every widget shows meters the same way.</li>
+          <li><code>FText::Format</code> with <code>LOCTEXT</code> keeps the text localizable. <code>{0}</code> and <code>{1}</code> are filled in order.</li>
+        </ol>
+        <p><b>Likely question:</b> "When does this run?" Only when the delegate fires (the target changed) and once in <code>NativeConstruct</code> to show the current value. Never every frame.</p>
+      </article>
+
+      <article class="todo">
+        <div class="head"><h3>7 · The ability lifecycle</h3><span class="k">MortarFireAbility.cpp · ActivateAbility</span></div>
+<pre>if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
+{
+    EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ true);
+    return;
+}
+// ... spawn the projectile ...
+EndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);</pre>
+        <ol>
+          <li><code>CommitAbility</code> checks the cooldown and, if free, applies the cooldown Gameplay Effect (2 s). It returns false while the cooldown tag is still on the mortar.</li>
+          <li>On failure we must still call <code>EndAbility</code>. Otherwise the ability stays "active" forever.</li>
+          <li><code>bWasCancelled = true</code> tells listeners the ability did not finish its work. <code>false</code> means it completed normally.</li>
+          <li><code>bReplicateEndAbility = true</code> is the standard value. With a server-only ability it has nothing to tell the client, but it is harmless.</li>
+        </ol>
+        <p><b>Likely question:</b> "What if you forget EndAbility?" With <code>InstancedPerActor</code>, the single ability object stays active, and a second activation of an already active ability is refused. The mortar would fire once and never again.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DECISIONS ============================== -->
+<section class="block" id="decisions">
+  <div class="wrap">
+    <header>
+      <span class="label">Section 5</span>
+      <h2>Why we decided: interview questions</h2>
+      <p>Each answer starts from the basics and then explains the choice in this project. Read the first group even if you know networking; every later answer builds on it. The highlighted line under each answer is a short version you can say out loud.</p>
+    </header>
+    <div class="qa-layout">
+      <nav class="qa-index" id="qaIndex" aria-label="Question topics"></nav>
+      <div>
+        <div class="qa-tools">
+          <label for="qaSearch" class="label">Filter</label>
+          <input id="qaSearch" type="search" placeholder="Search questions and answers, e.g. OnRep, Reliable, cooldown">
+          <span class="count" id="qaCount"></span>
+        </div>
+        <div id="qaBody">
+
+<!-- ---------- BASICS ---------- -->
+<div class="qa-group" id="g-basics" data-title="Networking basics">
+<h3>Networking basics</h3>
+<p class="gi">The vocabulary every other answer uses. If you can explain these five ideas, you can explain the whole project.</p>
+
+<article class="qa" data-refs="">
+<h4>What does "server-authoritative" mean, and what are Listen Server and Client mode?</h4>
+<div class="a">
+<p>In Unreal multiplayer, one machine is the <b>server</b>. It holds the real game state: where things are, who controls what, what got hit. Every other machine is a <b>client</b> that shows a copy of that state and sends the player's input to the server. "Server-authoritative" means that when the server and a client disagree, the server wins.</p>
+<ul>
+<li><b>Listen Server</b> (PIE "Play As Listen Server"): one player's game is also the server. That player is called the host. Their machine runs server code and client code for their own pawn. The second window is a normal client.</li>
+<li><b>Client</b> mode (PIE "Play As Client"): a separate dedicated server with no player runs in the background, and both windows are clients. Nobody has a shortcut.</li>
+</ul>
+<p>The case asks for both modes because they catch different bugs. A classic listen-server bug: OnRep functions don't run on the host (see TODO 2). A classic client bug: something was only set on the server and the client never receives it (see TODO 4).</p>
+</div>
+<p class="say">The server owns the truth. Clients send requests and display replicated results. I test on a listen server for the host-is-also-a-player cases and on a dedicated server where both players are remote.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn">
+<h4>How do I know where a line of code runs? HasAuthority vs IsLocallyControlled.</h4>
+<div class="a">
+<p>Every actor exists as separate copies, one per machine. Two questions tell you which copy you are in:</p>
+<ul>
+<li><code>HasAuthority()</code>: "Am I the server's copy?" True on the server (including the listen-server host) for actors the server spawned or loaded. Used before changing gameplay state, for example <code>AStationPawn::Interact</code> and <code>Auth_ReleaseOperator</code> return early without authority.</li>
+<li><code>IsLocallyControlled()</code>: "Is this pawn controlled by the player sitting at this machine?" True only on the operator's machine. Used for things only that player should see: the trajectory preview and the observer's look-at timer.</li>
+</ul>
+<p>They are different questions. On the listen-server host, the host's own mortar has both true. On the remote client's mortar, the server copy has authority but is not locally controlled, and the client copy is locally controlled but has no authority.</p>
+<p>The project also uses naming to make this visible: <code>Server...</code> functions are RPCs that run on the server, <code>Auth_...</code> functions must only be called on the server, <code>Multicast...</code> runs everywhere, and <code>OnRep_...</code> runs on clients when a value arrives.</p>
+</div>
+<p class="say">HasAuthority asks "am I the server copy", IsLocallyControlled asks "is my player driving this". I use the first to guard gameplay changes and the second for owner-only visuals.</p>
+</article>
+
+<article class="qa" data-refs="UInteractionComponent AStationPawn AMortarSimPlayerController">
+<h4>What is an actor's "owner", and why does it matter for Server RPCs?</h4>
+<div class="a">
+<p>Each client has one network connection, and it belongs to that player's PlayerController. An actor is "owned" by a connection when its owner chain ends at that PlayerController. Unreal only accepts a Server RPC from a client if the actor it is called on is owned by that client's connection. Otherwise the call is dropped with a warning. This stops one player from calling functions on another player's objects.</p>
+<p>How that works here:</p>
+<ul>
+<li>The character is owned by its PlayerController, so <code>UInteractionComponent::ServerInteract</code> (a component on the character) is accepted.</li>
+<li>A station placed in the level has no owner at first. When the server calls <code>Possess</code>, the engine sets the pawn's owner to the possessing PlayerController. From that moment the operator's client may call <code>ServerFire</code>, <code>ServerMarkTarget</code> and <code>ServerExitStation</code> on it.</li>
+<li>That is also why the interaction RPC lives on the character and not on the station. Before possession, the client does not own the station, so it could not call a Server RPC on it.</li>
+</ul>
+</div>
+<p class="say">Server RPCs only work on actors your connection owns. The F request goes through the character, which you own. After possession you own the station, so its fire and mark RPCs work.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn AMortarSimGameState">
+<h4>Replicated property or RPC: when do you use which?</h4>
+<div class="a">
+<p>A <b>replicated property</b> is state. The server changes a variable, and the engine makes sure every relevant client ends up with the latest value. If a client joins late or misses packets, it still gets the current value. Use it for things that "are": the station is occupied, the barrel points here, the target is there.</p>
+<p>An <b>RPC</b> (remote procedure call) is an event. A function call is sent to another machine once. If you join later, you never see it. Use it for things that "happen": the player pressed fire, the shell exploded.</p>
+<p>In this project:</p>
+<ul>
+<li>Client to server is always an RPC, because clients cannot replicate properties to the server. Replication only flows from server to clients.</li>
+<li>Aim and view direction: the client sends RPCs, the server stores them in replicated properties, and other clients get the property.</li>
+<li>The impact is a multicast RPC: it is a one-time event, and it carries the exact point.</li>
+<li>The marked target is a property on the GameState, so a player who joins later still sees it.</li>
+</ul>
+</div>
+<p class="say">Properties for state that must be correct for everyone, even late joiners. RPCs for one-off events and for anything going from client to server.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn AForwardObserverPawn UInteractionComponent AMortarProjectile">
+<h4>Reliable vs Unreliable: how did you choose each one?</h4>
+<div class="a">
+<p><b>Reliable</b> RPCs are resent until they arrive and are processed in order. The cost: if many pile up (for example, one per frame), the reliable buffer can overflow and the client is disconnected. <b>Unreliable</b> RPCs are sent once. If the packet is lost, it is gone. They are cheap and never block anything.</p>
+<p>The rule used here: is it an <i>action</i> the player expects to happen exactly once, or a <i>stream</i> of state where only the newest value matters?</p>
+<ul>
+<li>Actions are Reliable: <code>ServerInteract</code>, <code>ServerExitStation</code>, <code>ServerFire</code>, <code>ServerMarkTarget</code>, <code>MulticastImpact</code>. Each happens at most once per key press or per shell.</li>
+<li>Streams are Unreliable: <code>ServerUpdateFireSolution</code> and <code>ServerUpdateViewRotation</code>. They are sent every frame while the player aims, and each one carries the full current state, not a change. If one is lost, the next one fixes it a few milliseconds later.</li>
+</ul>
+</div>
+<p class="say">Reliable for discrete actions that must happen once, Unreliable for high-rate cosmetic streams where each packet carries the full state. That keeps the reliable channel small and never at risk of overflowing.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimGameState AMortarPawn AForwardObserverPawn">
+<h4>What is an OnRep function, and why does the server sometimes call it by hand?</h4>
+<div class="a">
+<p><code>UPROPERTY(ReplicatedUsing = OnRep_X)</code> tells Unreal: "when a new value of this property arrives on a client, call <code>OnRep_X</code>". It is how a client reacts to state changes: turn the barrel, move the marker, update text.</p>
+<p>It only runs on clients, because only clients <i>receive</i> values. The server <i>sets</i> them. On a dedicated server that is fine, nobody looks at the server's screen. On a listen server the host is a player, so the host's machine must also react.</p>
+<p>The fix is to call the OnRep yourself right after setting the value on the server. <code>AMortarSimGameState::Auth_SetMarkedTarget</code> does exactly that (TODO 2). The mortar and observer don't need it, because the server path already calls <code>ApplyFireSolution</code> / <code>ApplyViewRotation</code>, which update the visuals directly.</p>
+</div>
+<p class="say">OnRep runs on clients when a value arrives. The listen-server host never receives its own values, so after setting the property on the server I call the OnRep manually. That gives one code path for everyone.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn AForwardObserverPawn">
+<h4>What does COND_SkipOwner do, and why use it for the aim and view rotation?</h4>
+<div class="a">
+<p>A replication condition decides who receives a property. <code>COND_SkipOwner</code> sends it to everyone except the connection that owns the actor, which here is the operator.</p>
+<p>The operator changes the aim locally first (instant response), then tells the server. If the server sent the value back to the operator, it would arrive about one round trip later, often older than what the player has already changed. That would overwrite the newer local aim and make the barrel jitter backwards. Skipping the owner removes both the jitter and the wasted bandwidth. The other player still receives every update.</p>
+</div>
+<p class="say">The operator already has the newest aim locally. SkipOwner stops the server from echoing an older value back, which would cause jitter, and saves bandwidth.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn AMortarProjectile">
+<h4>Why bAlwaysRelevant, and why a NetUpdateFrequency of 30?</h4>
+<div class="a">
+<p><b>Relevancy</b>: to save bandwidth, the server only replicates an actor to a client when it is "relevant" to them. By default that means within the net cull distance (about 150 m). A mortar shell can fly 650 m and the observer can be far from the mortar. If the shell stopped being relevant, the client would destroy its copy mid-flight. <code>bAlwaysRelevant = true</code> on the stations and the projectile avoids that. It is cheap here because there are only two stations and a few shells.</p>
+<p><b>NetUpdateFrequency</b> is how often per second the server checks an actor for changes to send. The default for actors is 100. The stations only change when someone aims, and 30 updates per second already looks smooth for a turning barrel, so 30 cuts server work and packets without a visible difference.</p>
+</div>
+<p class="say">Mortar ranges exceed the default cull distance, so shells and stations are always relevant. That's cheap with so few actors. 30 updates per second is enough for a turning barrel.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimGameState AMortarProjectile">
+<h4>Why FVector_NetQuantize for the target and impact point?</h4>
+<div class="a">
+<p>A normal <code>FVector</code> sends three doubles in UE5 (24 bytes). <code>FVector_NetQuantize</code> rounds each component to a whole unit (1 cm) and packs only the bits it needs. For positions on a map this precision is invisible and the packet gets much smaller. It's a free bandwidth win for any world position sent over the network.</p>
+</div>
+<p class="say">NetQuantize rounds to 1 cm and packs the bits, which is plenty for a world position and much smaller on the wire.</p>
+</article>
+</div>
+
+<!-- ---------- INTERACTION & POSSESSION ---------- -->
+<div class="qa-group" id="g-interact" data-title="Interaction &amp; possession">
+<h3>Interaction &amp; possession</h3>
+<p class="gi">How F gets a player into a station, and why the rules hold up with two players.</p>
+
+<article class="qa" data-refs="IInteractable UInteractionComponent AStationPawn">
+<h4>Why an IInteractable interface instead of casting to the station class?</h4>
+<div class="a">
+<p>The character's interaction code only needs three things from whatever is in front of it: can I use it, use it, and what text to show. The interface states exactly those three, nothing more.</p>
+<ul>
+<li><b>Dependency Inversion</b> (the D in SOLID): <code>UInteractionComponent</code> depends on the <code>IInteractable</code> idea, not on <code>AStationPawn</code>. It doesn't include any station header.</li>
+<li><b>Open/Closed</b>: a door, a crate or a radio could become interactable later without changing one line in the character or the component.</li>
+<li><code>meta = (CannotImplementInterfaceInBlueprint)</code> makes it a C++-only interface. That is why a plain <code>Cast&lt;IInteractable&gt;(Actor)</code> is safe. For interfaces that Blueprints may implement, that cast returns null for Blueprint implementers and you would need <code>Execute_</code> calls instead.</li>
+</ul>
+</div>
+<p class="say">The character only knows the interface, not the stations. That's Dependency Inversion, and any new interactable works without changing the character.</p>
+</article>
+
+<article class="qa" data-refs="UInteractionComponent AStationPawn">
+<h4>Why overlap events to find the station, not a line trace every frame?</h4>
+<div class="a">
+<p>Each station has a 250 cm <code>InteractionSphere</code> with the Trigger collision profile. When the character's capsule enters it, the physics system raises <code>OnActorBeginOverlap</code> once, and <code>OnActorEndOverlap</code> once on leaving. The component listens to those two events and stores the focused actor.</p>
+<p>A trace in Tick would run every frame for every character, even when no station is near. The event-based version costs nothing while you walk around, and it fits the requirement "when the character approaches the pawn". The component has <code>bCanEverTick = false</code>.</p>
+<p>Overlaps are computed on every machine, so each machine knows locally which station is near. That is why the prompt appears instantly without any network traffic.</p>
+</div>
+<p class="say">Overlap events fire once on enter and once on exit, so detection is free while walking. A per-frame trace would cost every frame for nothing.</p>
+</article>
+
+<article class="qa" data-refs="UInteractionComponent AStationPawn">
+<h4>The client already knows it's in range. Why does the server check again?</h4>
+<div class="a">
+<p>Rule one of multiplayer: never trust the client. Anything a client sends could come from a modified game. If the server just did what <code>ServerInteract</code> asked, a cheater could possess the mortar from anywhere, or take it from a player who is using it.</p>
+<p>The server therefore checks, using its own data:</p>
+<ol>
+<li>The owner pawn is valid and the target implements <code>IInteractable</code>.</li>
+<li>The distance between them is at most <code>MaxInteractionDistance</code> (500 cm, a bit more than the sphere, to allow for lag).</li>
+<li><code>CanInteract</code>: the station is not occupied.</li>
+</ol>
+<p>The same check also solves the race condition: if both players press F at once, the server processes the two RPCs one after another. The first possession sets <code>bIsOccupied</code> immediately, so the second fails check 3.</p>
+</div>
+<p class="say">The client check is for the prompt. The server check is the real one, because clients can't be trusted, and it also settles two players pressing F at the same moment.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn">
+<h4>Why is bIsOccupied set in PossessedBy/UnPossessed and not in Interact?</h4>
+<div class="a">
+<p><code>PossessedBy</code> and <code>UnPossessed</code> are engine callbacks that run on the server every time a controller takes or releases the pawn, no matter why. Setting the flag there means it is always correct:</p>
+<ul>
+<li>Enter with F: <code>Interact</code> → <code>Possess</code> → <code>PossessedBy</code> → occupied.</li>
+<li>Exit with F: <code>Possess(character)</code> → station's <code>UnPossessed</code> → free.</li>
+<li>Disconnect: release in <code>PawnLeavingGame</code> → <code>UnPossessed</code> → free.</li>
+</ul>
+<p>If the flag were set in <code>Interact</code>, every other way in or out would need to remember to clear it. One place for one rule is easier to trust.</p>
+</div>
+<p class="say">The flag follows the engine's possession callbacks, so it is correct for entering, exiting and disconnecting without any extra code.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn">
+<h4>Why set AutoPossessAI to Disabled?</h4>
+<div class="a">
+<p>By default, a pawn placed in the level gets an AI controller spawned for it when the game starts (<code>EAutoPossessAI::PlacedInWorld</code>). The station would then already be possessed by an AI. <code>PossessedBy</code> would set <code>bIsOccupied = true</code>, and nobody could ever enter it. Disabling it keeps the station empty until a player enters.</p>
+</div>
+<p class="say">Placed pawns get an AI controller by default, which would mark the station occupied from the start.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn AMortarSimCharacter">
+<h4>Why teleport the character to the OperatorPoint instead of hiding or destroying it?</h4>
+<div class="a">
+<p>The case says the camera switch must be visible to the other player. When you possess the station, your character stays in the world without a controller. We move it to <code>OperatorPoint</code>, next to the mortar or the observer's camera tripod. Character movement is replicated, so the other player sees someone standing at the station. Together with the barrel turning (replicated aim) and the prompt saying "in use", it is clear who is operating.</p>
+<p>Keeping the character also gives us something to return to on exit. Its position, rotation and any state are untouched. <code>ETeleportType::TeleportPhysics</code> moves it without sweeping through obstacles.</p>
+</div>
+<p class="say">The character stays in the world and is parked at the station, so the other player sees who is operating. We possess it again on exit.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn AStationPawn AMortarSimCharacter">
+<h4>The mortar is first person. Why doesn't the operator see their own parked character?</h4>
+<div class="a">
+<p>A simulation should feel like standing at the weapon, so the mortar camera is at the gunner's eyes: it is attached to <code>OperatorPoint</code>, 64 cm above it (the character's default eye height). <code>OperatorPoint</code> is the exact spot where the character is parked, so the camera ends up inside the character's head.</p>
+<p>Two engine visibility flags solve that without any extra network traffic:</p>
+<ul>
+<li>The character's full-body mesh is <code>OwnerNoSee</code>: invisible to the owning player, visible to everyone else. But <code>Possess(station)</code> un-possesses the character, and un-possessing clears its owner, which would make the body visible again. So <code>AStationPawn::Interact</code> calls <code>InteractingPawn->SetOwner(PlayerController)</code> right after <code>Possess</code>. Owner is a replicated property, so every machine agrees.</li>
+<li>The first-person arms are <code>OnlyOwnerSee</code>, so now that the parked character is still owned they would float in front of the station camera. <code>AMortarSimCharacter::NotifyControllerChanged</code> shows them only while the character is locally controlled.</li>
+</ul>
+<p>Result: the operator sees the mortar from their own eyes, the other player sees a body standing at the mortar. On exit, <code>Possess(character)</code> sets the owner again and the arms come back.</p>
+<p><code>OperatorPoint</code> is attached to <code>YawPivot</code> on the mortar, so the view always looks along the barrel's direction. The character is placed there once on entry; it does not walk around with later traverse changes, which is a small cosmetic simplification.</p>
+</div>
+<p class="say">The camera is at the parked character's eyes. I keep the character owned so its OwnerNoSee body stays hidden from its own player, and hide the arms while it isn't controlled. Others still see the operator.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn AMortarSimPlayerController">
+<h4>How does the camera switch, and why isn't there any camera code?</h4>
+<div class="a">
+<p>When the server calls <code>PlayerController->Possess(Station)</code>, the engine does three things on its own:</p>
+<ol>
+<li>It un-possesses the old pawn (the character).</li>
+<li>With <code>bAutoManageActiveCameraTarget</code> (on by default), it makes the new pawn the PlayerController's view target. The view comes from the first active <code>UCameraComponent</code> on that pawn: the mortar gunner's first-person eye camera, or the observer's view camera.</li>
+<li>It tells the owning client to restart for the new pawn (<code>ClientRestart</code> → <code>PawnClientRestart</code>), which rebuilds input.</li>
+</ol>
+<p>Using the engine's possession system instead of switching cameras by hand means input, camera, ownership and replication all switch together and can never get out of step.</p>
+</div>
+<p class="say">Possess changes the view target to the station's camera automatically. Ownership, camera and input all switch in one engine call.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn AMortarSimCharacter AMortarSimPlayerController">
+<h4>What is PawnClientRestart, and why swap the Input Mapping Context there?</h4>
+<div class="a">
+<p><code>PawnClientRestart</code> runs on the controlling player's machine (also on the listen-server host for their own pawn) once the possession has reached that machine. By then the pawn knows its controller locally. It's the earliest reliable place to set up that player's input.</p>
+<p>Each pawn has its own <b>Input Mapping Context</b> (IMC): a table of "this key triggers this action". The same key means different things per pawn: Space is Jump on foot and Fire on the mortar, F is Interact on foot and Exit in a station. So <code>SetPawnMappingContext</code> calls <code>ClearAllMappings()</code> and adds only the new pawn's IMC. With both active at once, Space would jump and fire.</p>
+<p>The PlayerController does the swap because it survives every pawn change and owns the local player's input subsystem. The pawn only says which IMC it wants.</p>
+</div>
+<p class="say">PawnClientRestart runs on the owning machine once possession arrives. There I replace all mappings with the pawn's own IMC, because keys like Space and F mean different things per pawn.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn AMortarPawn AForwardObserverPawn">
+<h4>What is OnLocalControlChanged, and why build it on NotifyControllerChanged?</h4>
+<div class="a">
+<p>Some things should only happen on the operator's machine: show the trajectory preview, start the 0.1 s look-at timer. They must also stop when the operator leaves. We need a callback that runs on every machine when control changes.</p>
+<p><code>APawn::NotifyControllerChanged</code> is that callback. The server calls it in <code>PossessedBy</code>/<code>UnPossessed</code>, and clients call it from <code>OnRep_Controller</code> when the new controller arrives. <code>AStationPawn</code> turns it into a simple hook, <code>OnLocalControlChanged(IsLocallyControlled())</code>, which each station overrides:</p>
+<ul>
+<li>Mortar: true → draw the preview and refresh the UI. False → hide the dots.</li>
+<li>Observer: true → reset zoom and start the look-at timer. False → stop the timer.</li>
+</ul>
+</div>
+<p class="say">NotifyControllerChanged runs on every machine when possession changes. The base station turns it into one "am I the local operator now?" hook, and each station starts or stops its local-only work there.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn">
+<h4>Why is ReturnPawn a TWeakObjectPtr?</h4>
+<div class="a">
+<p>The station remembers which character entered it, to give control back on exit. That character could be destroyed while we wait, for example if the player disconnects. A <code>TWeakObjectPtr</code> doesn't keep the object alive and turns null when it is destroyed, so <code>ReturnPawn.Get()</code> is either a valid character or null. A raw pointer would dangle and crash. A strong reference would keep a dead character in memory. If it is null, <code>Auth_ReleaseOperator</code> simply un-possesses.</p>
+</div>
+<p class="say">The character can be destroyed while someone is in the station. A weak pointer becomes null instead of dangling, and doesn't keep the character alive.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimPlayerController AStationPawn">
+<h4>Why override PawnLeavingGame in the PlayerController?</h4>
+<div class="a">
+<p>When a player disconnects, the engine's default <code>PawnLeavingGame</code> destroys the pawn that player controls. If they were in the mortar, it would destroy the mortar, and the other player could never use it.</p>
+<p>The override first calls <code>Station->Auth_ReleaseOperator()</code>, which possesses the character again. Then <code>Super::PawnLeavingGame()</code> destroys the character, which is what should leave with the player. The station becomes free (<code>UnPossessed</code> clears <code>bIsOccupied</code>).</p>
+</div>
+<p class="say">On disconnect the engine destroys the controlled pawn. I hand control back to the character first, so the character is destroyed and the station stays free for the other player.</p>
+</article>
+</div>
+
+<!-- ---------- MORTAR ---------- -->
+<div class="qa-group" id="g-mortar" data-title="Mortar aiming">
+<h3>Mortar aiming</h3>
+<p class="gi">Yaw on the arrow keys, pitch and speed from the UI, and a preview that always matches the real shot.</p>
+
+<article class="qa" data-refs="AMortarPawn">
+<h4>Why bundle yaw, pitch and speed into one FMortarFireSolution struct?</h4>
+<div class="a">
+<p>The three values only make sense together: they define one shot. Keeping them in one struct means:</p>
+<ul>
+<li>One RPC parameter and one replicated property. The three values always arrive together, so nobody ever sees a new pitch with an old speed.</li>
+<li>One clamp function, one apply function, one delegate (<code>OnFireSolutionChanged</code>) for the UI.</li>
+<li>It's small (three floats, 12 bytes), so sending it many times per second costs little.</li>
+</ul>
+</div>
+<p class="say">The three values describe one shot, so they travel and change together as one small struct: one RPC, one property, one clamp.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn UMortarFireAbility UTrajectoryPreviewComponent">
+<h4>Why the YawPivot → PitchPivot → MuzzlePoint component chain?</h4>
+<div class="a">
+<p>Scene components inherit their parent's transform. So:</p>
+<ul>
+<li><code>YawPivot</code> turns left and right by <code>YawOffset</code>. The base mesh (<code>MortarMesh</code>), the operator point and the first-person camera are attached to it, so the view turns with the mortar.</li>
+<li><code>PitchPivot</code>, a child of the yaw pivot at the barrel's hinge, tilts up by <code>Pitch</code>. The barrel mesh (<code>BarrelMesh</code>) hangs under it, so only the barrel tilts while the base stays flat.</li>
+<li><code>MuzzlePoint</code>, a child of the pitch pivot at the barrel's end, is where the shell spawns.</li>
+</ul>
+<p>Because of this chain, <code>MuzzlePoint->GetForwardVector()</code> already points along the barrel in world space, with both rotations and the level placement applied. The launch velocity is just that direction times the speed. No sine or cosine by hand, and no way for the math to disagree with what you see.</p>
+<p>Both the preview and the fire ability use <code>GetMuzzleLocation()</code> and <code>GetLaunchVelocity()</code>, so the dotted path and the real shell always start the same way.</p>
+</div>
+<p class="say">Nested pivots let the engine do the rotation math. The muzzle's forward vector is the firing direction, and the preview and the shot share the same two functions, so they can't disagree.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn">
+<h4>Why apply the aim locally first, then send it to the server?</h4>
+<div class="a">
+<p>If the client waited for the server, every arrow key press would take one round trip (50–200 ms on a real network) to move the barrel. Aiming would feel sluggish.</p>
+<p>Instead, <code>ChangeFireSolutionLocally</code> applies the change on the client right away (clamp, rotate the pivots, redraw the preview, update the UI), then sends the new state with the Unreliable <code>ServerUpdateFireSolution</code>. The server applies it again (clamped), and the replicated <code>FireSolution</code> carries it to the other player.</p>
+<p>This is safe because the aim is cosmetic until you fire. The shot itself is decided by the server (next question). On the listen-server host, <code>HasAuthority()</code> is true and the RPC is skipped, since the host already is the server.</p>
+</div>
+<p class="say">Aim is applied locally for instant response and streamed to the server for others to see. It is cosmetic, because the server re-validates the values when you actually fire.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn">
+<h4>Why does ServerFire send the solution again? The server already has it.</h4>
+<div class="a">
+<p>The server's copy comes from Unreliable RPCs. The last one before you pressed Space may have been lost, or may still be on its way. Unreal also doesn't guarantee order between unreliable and reliable RPCs. If the server fired with its own copy, the shell could leave with a slightly older aim than the preview showed.</p>
+<p><code>ServerFire(FireSolution)</code> is Reliable and carries the exact values the player saw. The server clamps them (<code>ApplyFireSolution</code>) and then fires. What you see is what you shoot, and it is still validated.</p>
+</div>
+<p class="say">The aim stream is unreliable and can lag. The reliable fire RPC carries the exact solution the player saw, and the server clamps it before firing.</p>
+</article>
+
+<article class="qa" data-refs="AMortarPawn">
+<h4>Why multiply the yaw input by DeltaSeconds?</h4>
+<div class="a">
+<p>The rotate action uses the <code>Triggered</code> event, which fires every frame while the key is held. Adding a fixed amount per frame would make the mortar turn twice as fast at 120 FPS as at 60 FPS. Multiplying by the frame time converts "degrees per second" (<code>YawSpeed = 30</code>) into "degrees this frame", so it turns at 30°/s on any machine.</p>
+</div>
+<p class="say">Triggered fires every frame, so I scale by delta time to get a frame-rate-independent 30 degrees per second.</p>
+</article>
+
+<article class="qa" data-refs="UTrajectoryPreviewComponent AMortarPawn">
+<h4>How is the dotted trajectory drawn, and why this way?</h4>
+<div class="a">
+<p><code>UTrajectoryPreviewComponent</code> is an <code>UInstancedStaticMeshComponent</code> (ISM). On each aim change:</p>
+<ol>
+<li><code>UGameplayStatics::PredictProjectilePath</code> simulates the ballistic path from the muzzle with the launch velocity and world gravity, one point every 0.1 s, stopping when it hits something (it ignores the mortar itself).</li>
+<li>The old dots are cleared and one small sphere instance is added per point.</li>
+</ol>
+<p>Why an ISM: all dots are instances of one mesh, so the whole path is drawn in a single draw call. Spawning one actor or component per dot would cost a draw call each and allocate objects on every update. The component also has collision, shadows, overlap events and navigation turned off, because it is purely visual.</p>
+<p>It only updates when the aim changes, never in Tick, and only on the operator's machine (<code>IsLocallyControlled()</code>). The other player never sees it.</p>
+</div>
+<p class="say">PredictProjectilePath gives the points and an instanced mesh draws them in one draw call. It only updates when the aim changes and only on the operator's machine.</p>
+</article>
+
+<article class="qa" data-refs="UTrajectoryPreviewComponent AMortarProjectile">
+<h4>Will the preview exactly match where the shell lands?</h4>
+<div class="a">
+<p>Very closely, because both use the same start point, the same velocity and the same gravity (<code>ProjectileGravityScale = 1</code>). Small differences can come from the movement component's frame-by-frame steps versus the predictor's fixed 0.1 s steps, and from the shell's 10 cm collision radius versus a line trace. At these speeds that is centimeters to a few decimeters. If asked how to make it exact: raise the preview's sim frequency, or give the predictor the same projectile radius.</p>
+</div>
+<p class="say">Same start, velocity and gravity, so they match closely. Tiny step-size differences remain, and I know how to tighten them if needed.</p>
+</article>
+
+<article class="qa" data-refs="UMortarUI AMortarPawn">
+<h4>Why is speed stored in cm/s but shown in m/s?</h4>
+<div class="a">
+<p>Unreal's unit is the centimeter, so physics, the movement component and distances all work in cm and cm/s. Converting once at the edge (the UI) keeps the gameplay code free of conversions. <code>MortarSimUIFormat::CentimetersPerMeter</code> is the only place the factor 100 appears. The spin box shows and accepts m/s, and <code>HandleSpeedCommitted</code> multiplies by 100 before calling <code>SetLaunchSpeed</code>.</p>
+</div>
+<p class="say">Engine units are centimeters. I convert only at the UI boundary, with one shared constant.</p>
+</article>
+</div>
+
+<!-- ---------- PROJECTILE ---------- -->
+<div class="qa-group" id="g-projectile" data-title="Projectile">
+<h3>Projectile</h3>
+<p class="gi">The case gives this part the most points: parabolic flight, replicated, and an impact everyone sees in the same place.</p>
+
+<article class="qa" data-refs="AMortarProjectile UMortarFireAbility">
+<h4>Why is the projectile spawned only on the server and replicated?</h4>
+<div class="a">
+<p>There must be exactly one real shell, and the server must decide what it hits. If each client spawned its own, they could fly slightly differently and land in different places, and a cheater could spawn shells at will.</p>
+<p>With <code>bReplicates = true</code>, when the server spawns the actor, the engine creates a copy on every client automatically, with the same class, location and initial movement. <code>SetReplicateMovement(true)</code> then keeps sending its position and velocity. That is the "projectile must be replicated and visible to all players" requirement.</p>
+</div>
+<p class="say">One authoritative shell spawned by the server. Replication creates the client copies and keeps their movement in sync.</p>
+</article>
+
+<article class="qa" data-refs="UMortarFireAbility AMortarProjectile">
+<h4>Why SpawnActorDeferred, and why InitialSpeed = 0?</h4>
+<div class="a">
+<p>A normal <code>SpawnActor</code> runs the whole startup (component initialization, BeginPlay) before returning. The <code>UProjectileMovementComponent</code> reads its velocity during that startup. By the time we got the pointer back, it would be too late to set the velocity.</p>
+<p><code>SpawnActorDeferred</code> creates the actor but pauses before startup. We call <code>InitLaunchVelocity</code> to set <code>ProjectileMovement->Velocity</code>, then <code>FinishSpawning</code> runs the startup with the right velocity already in place.</p>
+<p>Two movement settings make the component use that velocity unchanged:</p>
+<ul>
+<li><code>InitialSpeed = 0</code>: if it were greater than 0, the component would replace the length of our velocity with that speed.</li>
+<li><code>bInitialVelocityInLocalSpace = false</code>: our velocity is already in world space. If true, the component would rotate it by the actor's rotation a second time.</li>
+</ul>
+<p>Also: <code>MaxSpeed = 0</code> means no speed limit, gravity scale 1 makes the parabola, <code>bRotationFollowsVelocity</code> points the shell's nose along its path, and Owner/Instigator are set to the mortar.</p>
+</div>
+<p class="say">Deferred spawn lets me set the velocity before the movement component initializes. InitialSpeed 0 and world-space velocity make it use my vector exactly as given.</p>
+</article>
+
+<article class="qa" data-refs="AMortarProjectile">
+<h4>Why does only the server listen for hits?</h4>
+<div class="a">
+<p>Every machine simulates the shell, so every machine could detect a hit. But the client copies may be a few centimeters off the server's, and only one result can be the truth. In <code>BeginPlay</code>, <code>OnComponentHit</code> is bound only <code>if (HasAuthority())</code>. The server decides, then tells everyone with <code>MulticastImpact</code>. <code>bHasImpacted</code> makes sure a shell can only report one impact, even if the physics reports more than one contact.</p>
+<p>The shell also calls <code>IgnoreActorWhenMoving(Owner)</code>, so it doesn't hit the mortar that just fired it.</p>
+</div>
+<p class="say">Clients simulate the flight for visuals, but only the server detects the hit, once, and broadcasts it.</p>
+</article>
+
+<article class="qa" data-refs="AMortarProjectile">
+<h4>Why a Reliable NetMulticast for the impact, and why snap to the impact point?</h4>
+<div class="a">
+<p>A <code>NetMulticast</code> RPC called on the server runs on the server and on every client that has the actor. Reliable, because an impact happens once per shell and every player must see it.</p>
+<p>It carries the server's exact <code>ImpactPoint</code>. Each machine stops its shell, moves it to that point and hides the mesh. Even if a client's simulated shell was slightly off, everyone shows the impact in the same place, which is the requirement "the impact should be shown on every player's screen". The placeholder visual is a debug sphere (only in development builds). <code>ReceiveImpact</code> is a Blueprint event where the VFX/SFX bonus will add an explosion.</p>
+</div>
+<p class="say">The server multicasts the exact impact point. Every machine snaps to it, so all players see the hit in the same spot, and Blueprint adds the effects.</p>
+</article>
+
+<article class="qa" data-refs="AMortarProjectile">
+<h4>Why SetLifeSpan after impact instead of Destroy right away?</h4>
+<div class="a">
+<p>If the server destroyed the shell in the same frame, the actor's network channel would close. Clients could process the destruction before, or without, the impact RPC, because RPCs on an actor that no longer exists are dropped. The client might also see the shell vanish in the air, since its copy lags slightly behind.</p>
+<p><code>SetLifeSpan(ImpactLingerTime)</code> (3 s) keeps the hidden, non-colliding shell alive long enough for the RPC and the effects, then the engine destroys it on its own. <code>InitialLifeSpan = 30</code> is a separate safety net: a shell that never hits anything (fired off the map) is cleaned up anyway.</p>
+</div>
+<p class="say">Destroying immediately can drop the impact RPC on clients. A short lifespan lets the multicast arrive first, and the 30-second initial lifespan cleans up shells that never hit anything.</p>
+</article>
+
+<article class="qa" data-refs="AMortarProjectile">
+<h4>The projectile has no Tick. How does it move?</h4>
+<div class="a">
+<p>The actor's own Tick is off (<code>bCanEverTick = false</code>) because it has nothing to do each frame. The <code>UProjectileMovementComponent</code> ticks itself: each frame it adds gravity to the velocity and moves the collision sphere. That's engine code written for exactly this job. Everything else in the projectile is event-driven: the hit callback, the multicast and the lifespan timer.</p>
+</div>
+<p class="say">The movement component does the per-frame physics. The actor itself only reacts to events, so its own Tick is off.</p>
+</article>
+</div>
+
+<!-- ---------- OBSERVER ---------- -->
+<div class="qa-group" id="g-observer" data-title="Forward observer">
+<h3>Forward observer</h3>
+<p class="gi">Scope view through a camera on a tripod, zoom, live coordinates and marking a target that both players see.</p>
+
+<article class="qa" data-refs="AForwardObserverPawn">
+<h4>Why rotate a ViewPivot instead of using the controller's rotation?</h4>
+<div class="a">
+<p>The character uses the controller's rotation (<code>bUsePawnControlRotation</code>) because that is how first-person movement works. For the observer, two problems with that approach:</p>
+<ul>
+<li>The other player must see the observer camera turn. The PlayerController only exists on the server and the owning client, so the other client has no control rotation to read.</li>
+<li>We want our own limits (pitch ±45°) and our own sensitivity that changes with zoom.</li>
+</ul>
+<p>So the pawn keeps its own <code>ViewRotation</code>, applies it to <code>ViewPivot</code> (the view camera is attached to it), streams it to the server, and the server replicates it with <code>COND_SkipOwner</code>. It's the same pattern as the mortar aim.</p>
+</div>
+<p class="say">The other client has no PlayerController to read rotation from, so the pawn owns a replicated view rotation, with my own limits and zoom-scaled sensitivity.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn">
+<h4>Why does look sensitivity scale with the FOV?</h4>
+<div class="a">
+<p>At 5° FOV the screen covers an eighth of the angle it covers at 40°. With the same sensitivity, a small mouse movement would swing the zoomed view wildly. Multiplying by <code>CurrentFieldOfView / MaxFieldOfView</code> makes the image move about the same distance on screen for the same mouse movement at any zoom, which is how real scopes feel in games.</p>
+</div>
+<p class="say">Zoomed in, the same angle covers more of the screen, so I scale sensitivity by FOV to keep aiming precise.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn UMarkTargetAbility">
+<h4>Why does the server do the trace, instead of the client sending the hit location?</h4>
+<div class="a">
+<p>If the client sent "mark this location", a cheater could mark any point in the world, even one behind a hill they can't see. Instead the client sends only its view rotation (<code>ServerMarkTarget(ViewRotation)</code>). The server clamps it, applies it to its own copy of the pawn, and the ability traces from the server's copy of the view camera through the server's world. The result is always something the observer could actually see.</p>
+<p>The same <code>TraceView</code> function is used by the local UI timer and the server ability, so the coordinates shown before pressing L are the ones that get marked.</p>
+</div>
+<p class="say">The client sends only where it is looking. The server traces in its own world, so you can only mark what is really in your line of sight.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn UForwardObserverUI">
+<h4>Why a 0.1 s timer for the look-at info, not Tick?</h4>
+<div class="a">
+<p>The observer UI shows the coordinates and distance of the point under the crosshair. Humans can't read numbers changing 120 times a second, and every update costs a line trace and a text update. A looping timer at 0.1 s (10 Hz) feels live and costs a fraction of that. It only runs on the observer's machine, while controlled: it starts in <code>OnLocalControlChanged(true)</code> and is cleared on exit.</p>
+</div>
+<p class="say">Ten updates per second is enough to read, and it costs about a tenth of a per-frame trace. It only runs for the local operator.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn">
+<h4>Why is the optics mesh OwnerNoSee?</h4>
+<div class="a">
+<p>The view camera sits where the cinema camera's body is, so the mesh would block the operator's view. <code>SetOwnerNoSee(true)</code> hides it only for the owner (the operator). Everyone else sees the camera turning on its tripod. The operator sees the scope mask from the UI instead.</p>
+</div>
+<p class="say">The operator looks through the device, so they don't see its mesh. The other player does.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn AMortarPawn">
+<h4>Why are the tripod and the camera body separate meshes?</h4>
+<div class="a">
+<p>The imported model (a cinema camera on a tripod) was one piece. Turning it as a whole made the legs spin and tilt into the ground. A real tripod's legs stay put and only its head pans and tilts. So <code>Tools/split_station_meshes.py</code> splits it with Geometry Script into <code>SM_ObserverCamera_Tripod</code> and <code>SM_ObserverCamera_Body</code>. Each material in the model is one part, and a part that ends below the top of the centre column goes to the tripod. The mortar is split the same way, into a base and a barrel, sorting its loose parts by position.</p>
+<p>So there are two separate branches under the root:</p>
+<ul>
+<li><code>ViewPivot</code> → <code>Camera</code>: gets yaw and pitch. This is what the operator sees through and what <code>TraceView</code> uses.</li>
+<li><code>TripodMesh</code>: on the root, never moves.</li>
+<li><code>OpticsHeadPivot</code> → <code>OpticsMesh</code>: the pivot sits on top of the tripod and gets the same yaw and pitch as the view. This is what the other player sees.</li>
+</ul>
+<p>One function, <code>UpdateViewVisuals</code>, drives both, and it runs on the server, on the operator's machine, and in <code>OnRep_ViewRotation</code> on other clients. The camera mesh sits under its own pivot (like the mortar's barrel under <code>PitchPivot</code>), so the code only rotates the pivot and never overwrites the mesh's offset in the Blueprint. The split meshes keep the original coordinates, so the script only sets the pivot on the head and offsets the mesh back by the same amount.</p>
+</div>
+<p class="say">Legs stay put, the head pans and tilts with the view, driven by the same replicated rotation. Same idea as the mortar: the base turns, the barrel also tilts. I split the one-piece models with a Geometry Script editor script, so the parts keep their original coordinates and line up exactly.</p>
+</article>
+
+<article class="qa" data-refs="AForwardObserverPawn UMarkTargetAbility">
+<h4>Why does ClampViewRotation normalise the pitch before clamping it?</h4>
+<div class="a">
+<p>This fixed a real bug found in testing: marking worked for the listen-server host but never for a client observer. The server log showed the client's trace pointing <b>45° up into the sky</b> while the client was looking at the ground.</p>
+<p>The cause is how Unreal sends an <code>FRotator</code> over the network. To save bandwidth it compresses each axis into an integer and unpacks it in the <b>0..360</b> range. So a client looking 20° down (pitch −20) arrives on the server as pitch <b>340</b>. Both values describe the same direction, but <code>FMath::Clamp(340, -45, 45)</code> returns <b>+45</b>. The host never sent its rotation over the network, so it kept −20 and worked.</p>
+<p>The fix is one call: <code>FRotator::NormalizeAxis(Pitch)</code> maps any angle back to −180..180 (340 becomes −20) before the clamp. The mortar does not have this problem because its RPC carries plain floats in a struct, not an <code>FRotator</code>.</p>
+</div>
+<p class="say">Server-side validation has to expect the wire format, not just the sender's values. An FRotator arrives in 0..360, so I normalise to −180..180 before clamping. It only showed up on a real client, which is why the case asks for testing as both listen server and client.</p>
+</article>
+</div>
+
+<!-- ---------- GAS ---------- -->
+<div class="qa-group" id="g-gas" data-title="Gameplay Ability System">
+<h3>Gameplay Ability System (GAS)</h3>
+<p class="gi">Used on purpose at a small scale: two abilities, two cooldown effects, four tags.</p>
+
+<article class="qa" data-refs="UMortarFireAbility UMarkTargetAbility AStationPawn">
+<h4>What is GAS, and why use it for only two actions?</h4>
+<div class="a">
+<p>GAS is Unreal's framework for actions (<b>Gameplay Abilities</b>), their rules (cooldowns, costs, blocking), stats (<b>Attributes</b>) and timed modifiers (<b>Gameplay Effects</b>), all identified by <b>Gameplay Tags</b> and replicated for you. The <b>Ability System Component</b> (ASC) is the component that holds all of this for one actor.</p>
+<p>Here it gives us, without custom code:</p>
+<ul>
+<li>Cooldowns that are server-enforced and replicated (2 s fire, 0.5 s mark).</li>
+<li>One standard lifecycle per action (activate → commit → work → end).</li>
+<li>Debug tools: <code>showdebug abilitysystem</code> shows active abilities, tags and cooldowns live.</li>
+<li>A path to the bonuses: damage is one Gameplay Effect applied in the impact, without changing the station code.</li>
+</ul>
+<p>We kept it minimal on purpose: no attributes, no prediction, no ability tasks. A hand-written cooldown timer would be shorter today, but GAS is the industry standard and the requirement asked for it.</p>
+</div>
+<p class="say">GAS gives me server-enforced, replicated cooldowns and a standard action lifecycle for free, and the damage bonus is just one more effect. I kept it minimal: two abilities, two effects, native tags.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn">
+<h4>Why is the ASC on the station pawn and not on the PlayerState?</h4>
+<div class="a">
+<p>The usual rule from the GAS guide: put the ASC on the PlayerState when abilities belong to the player and must survive respawns (a hero's skills). Put it on the pawn when abilities belong to that pawn.</p>
+<p>Here, "fire" belongs to the mortar and "mark target" to the observer's camera. Whoever operates the station gets its abilities, and leaves them behind on exit. The cooldown also belongs to the weapon: if player A fires and leaves, player B can't fire again before the barrel's 2 s are over. With the ASC on the station, all of this happens without granting or removing abilities on enter and exit.</p>
+</div>
+<p class="say">The abilities belong to the weapon, not the player. With the ASC on the station, whoever operates it gets them, and the cooldown stays with the barrel.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn">
+<h4>What do InitAbilityActorInfo, RefreshAbilityActorInfo and Mixed mode do?</h4>
+<div class="a">
+<ul>
+<li><code>InitAbilityActorInfo(this, this)</code> tells the ASC its <b>owner</b> (who owns the abilities) and its <b>avatar</b> (the actor in the world that performs them). For a station both are the station itself. It's done in BeginPlay on every machine.</li>
+<li><code>RefreshAbilityActorInfo()</code> in <code>PossessedBy</code>: the ASC caches the controller and player controller in its actor info. After a new player possesses the station, the cache must be updated.</li>
+<li><code>SetReplicationMode(Mixed)</code>: Gameplay Effects replicate in full only to the owning client (the operator, who may want to show a cooldown), while tags and cues go to everyone. It's the guide's recommended mode for player-controlled actors.</li>
+<li>Abilities are granted in BeginPlay only on the server (<code>GiveAbility</code>). Granting is server-only in GAS, and the ability specs replicate to the owner.</li>
+</ul>
+</div>
+<p class="say">Init sets owner and avatar to the station. Refresh updates the cached controller after possession. Mixed sends full effects only to the operator and tags to everyone.</p>
+</article>
+
+<article class="qa" data-refs="UMortarFireAbility UMarkTargetAbility">
+<h4>Why NetExecutionPolicy ServerOnly and InstancingPolicy InstancedPerActor?</h4>
+<div class="a">
+<p><b>ServerOnly</b>: the ability runs only on the server. Both abilities do things only the server may do: spawn a replicated actor, trace in the authoritative world, write the GameState. A client cannot predict spawning a replicated projectile anyway. The client's path into the ability is the Reliable RPC (<code>ServerFire</code> / <code>ServerMarkTarget</code>), which already runs on the server and activates the ability there.</p>
+<p><b>InstancedPerActor</b>: one ability object is created per ASC and reused for every activation. It's cheaper than <code>InstancedPerExecution</code> (a new object per shot), and unlike the deprecated non-instanced mode it allows normal member functions and state.</p>
+</div>
+<p class="say">ServerOnly because both abilities do server-only work. InstancedPerActor reuses one object per station instead of allocating one per shot.</p>
+</article>
+
+<article class="qa" data-refs="AStationPawn UMortarFireAbility MortarSimGameplayTags">
+<h4>Why activate abilities by tag instead of by class?</h4>
+<div class="a">
+<p>Each ability sets its own asset tag in its constructor (<code>SetAssetTags(Ability.Mortar.Fire)</code>). The pawn calls <code>TryActivateAbilityByTag(Ability_Mortar_Fire)</code>. The pawn never includes or names the ability class.</p>
+<p>The ability that actually runs is chosen by data: the <code>DefaultAbilities</code> array in <code>BP_MortarPawn</code>. A designer could swap <code>GA_MortarFire</code> for a burst-fire version with the same tag, and the pawn code wouldn't change. That's the Open/Closed and Dependency Inversion idea again.</p>
+</div>
+<p class="say">The pawn asks for "the fire ability" by tag. Which class that is comes from data, so abilities can be swapped without touching the pawn.</p>
+</article>
+
+<article class="qa" data-refs="UMortarFireAbility MortarSimGameplayTags">
+<h4>How exactly does the cooldown work?</h4>
+<div class="a">
+<ol>
+<li><code>GA_MortarFire</code> (the Blueprint child) has <code>CooldownGameplayEffectClass = GE_MortarFireCooldown</code>.</li>
+<li><code>GE_MortarFireCooldown</code> is a Gameplay Effect with Duration 2 s and a component that grants the tag <code>Cooldown.Mortar.Fire</code> to the target while it is active.</li>
+<li><code>CommitAbility</code> first checks the cooldown: does the ASC have any of the tags the cooldown effect grants? If yes, it returns false. If no, it applies the effect, so the tag is now on the mortar for 2 s.</li>
+<li>After 2 s the effect expires, the tag is removed, and the next commit succeeds.</li>
+</ol>
+<p>That is why the tag must be set in the GE asset (a checklist step). Without it, GAS has no tag to check and the cooldown never blocks anything. You can watch it work with <code>showdebug abilitysystem</code>.</p>
+</div>
+<p class="say">The cooldown is a timed effect that grants a tag. Commit refuses while the tag is present, and applies the effect when it isn't.</p>
+</article>
+
+<article class="qa" data-refs="MortarSimGameplayTags">
+<h4>Why native gameplay tags in C++ instead of typing names?</h4>
+<div class="a">
+<p><code>UE_DEFINE_GAMEPLAY_TAG(Ability_Mortar_Fire, "Ability.Mortar.Fire")</code> registers the tag with the engine at startup and gives C++ a variable for it. Code uses <code>MortarSimGameplayTags::Ability_Mortar_Fire</code>, so a typo is a compile error. With <code>FGameplayTag::RequestGameplayTag(FName("Abilty.Mortar.Fire"))</code> a typo would compile and silently fail at runtime. The tags also show up in the editor's tag pickers, so the GE assets use the same tags.</p>
+</div>
+<p class="say">Native tags turn typos into compile errors and are registered for the editor too.</p>
+</article>
+</div>
+
+<!-- ---------- SHARED TARGET ---------- -->
+<div class="qa-group" id="g-target" data-title="Shared target">
+<h3>Shared target data</h3>
+<p class="gi">How the observer's mark reaches the operator's screen and both players' worlds.</p>
+
+<article class="qa" data-refs="AMortarSimGameState">
+<h4>Why store the marked target in the GameState?</h4>
+<div class="a">
+<p>The marked target is match information that both players need, no matter which pawn they control. The <b>GameState</b> is the engine's place for exactly that: it exists on the server and every client, is always relevant, and lives for the whole match.</p>
+<p>The alternatives are worse. On the observer pawn, the mortar UI would need to find the observer pawn and depend on it. On a PlayerState, it would belong to one player, and it would be lost if that player left. In the GameState, the observer writes (on the server) and anyone reads, without knowing about each other. It's a single source of truth.</p>
+</div>
+<p class="say">It is shared match data, and the GameState is replicated to everyone for the whole match. Writers and readers don't need to know about each other.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimGameState UMortarUI ATargetMarker UForwardObserverUI">
+<h4>Why a delegate (OnMarkedTargetChanged) instead of the UI checking every frame?</h4>
+<div class="a">
+<p>A <b>delegate</b> is a list of functions to call when something happens (the observer pattern). The GameState broadcasts <code>OnMarkedTargetChanged</code> from its OnRep. The mortar UI, the observer UI and the target marker each add a function to that list.</p>
+<ul>
+<li>Nothing runs until the target actually changes. Checking in Tick would cost every frame, forever.</li>
+<li>The GameState doesn't know who is listening. A new listener (a minimap for the bonus) only has to subscribe.</li>
+<li>Each listener also calls its handler once when it starts, with the current value, so a widget created after the mark (or a late joiner) still shows the target.</li>
+</ul>
+<p>It's a dynamic multicast delegate, so Blueprints can bind to it too.</p>
+</div>
+<p class="say">The GameState broadcasts once when the target changes. Listeners subscribe, nobody polls, and a new listener like a minimap just subscribes.</p>
+</article>
+
+<article class="qa" data-refs="ATargetMarker AMortarSimGameState">
+<h4>Why is the TargetMarker actor NOT replicated?</h4>
+<div class="a">
+<p>The only thing about the marker that changes is its location, and that is already replicated once, in the GameState. So each machine has its own local marker that listens to the GameState delegate and moves itself. Replicating the marker as well would send the same location twice.</p>
+<p>It is hidden until <code>bIsSet</code> is true, and has no collision and no shadow.</p>
+</div>
+<p class="say">The data is replicated once in the GameState. Each machine moves its own local marker, so no extra traffic.</p>
+</article>
+
+<article class="qa" data-refs="ATargetMarker AMortarSimGameState">
+<h4>Why is the marker spawned at runtime instead of placed in the level?</h4>
+<div class="a">
+<p>A placed, non-replicated actor works too: every machine loads its own copy with the map. It was the first version of this project. Spawning it at runtime keeps the same "data once, visuals local" idea and removes three weaknesses:</p>
+<ul>
+<li><b>Nothing to forget.</b> A placed marker is a manual step per map. If it is missing, nothing errors, the target is just invisible. Now <code>AMortarSimGameState::BeginPlay</code> spawns it, in any map that uses this GameState.</li>
+<li><b>No World Partition special case.</b> A placed actor needed <code>bIsSpatiallyLoaded = false</code> so streaming never unloaded it, since the target can be anywhere. A spawned actor isn't part of World Partition streaming.</li>
+<li><b>No useless copy on a dedicated server.</b> The spawn is skipped when <code>GetNetMode() == NM_DedicatedServer</code>, because a server without a screen never needs a visual. A listen-server host does get one, because the host is a player.</li>
+</ul>
+<p>Why the GameState spawns it: the GameState exists on every machine for the whole match and is already the owner of the target data. The class to spawn is data, set in <code>BP_MortarSimGameState</code> (<code>TargetMarkerClass</code>), so the C++ never names the Blueprint.</p>
+<p>The rejected alternative is a server-spawned <i>replicated</i> marker. It looks like "the multiplayer way", but it sends the location twice (GameState and actor movement) and adds an actor to keep relevant, for no gain.</p>
+</div>
+<p class="say">The target data replicates once in the GameState. The GameState spawns a purely local marker on every machine with a screen, so it costs no bandwidth, can't be forgotten in a map, and doesn't depend on World Partition.</p>
+</article>
+</div>
+
+<!-- ---------- UI & INPUT ---------- -->
+<div class="qa-group" id="g-ui" data-title="UI &amp; input">
+<h3>UI &amp; input</h3>
+<p class="gi">Widgets that swap with the pawn, C++ logic with Blueprint layouts, and input that never gets confused.</p>
+
+<article class="qa" data-refs="AMortarSimHUD">
+<h4>Why does the HUD own the widgets, not the pawns?</h4>
+<div class="a">
+<p>The <b>HUD</b> actor is created only for local players, on the machine whose screen it draws. The server never has a HUD for a remote player. That makes it the natural owner of UI: nothing in it can accidentally run where there is no screen.</p>
+<p>If pawns created their own widgets, each pawn would need "am I local? create, and destroy on exit" code, and two pawns could leave widgets behind. With the HUD, one class does one job (Single Responsibility): it listens to <code>OnPossessedPawnChanged</code>, removes the old widget and creates the right one. That delegate fires on clients too, from <code>OnRep_Pawn</code>.</p>
+</div>
+<p class="say">The HUD only exists on the local machine, so it's the one place that creates and swaps UI. Pawns don't know about widgets.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimHUD">
+<h4>Why the PawnWidgets table instead of an if/else per pawn?</h4>
+<div class="a">
+<p><code>FPawnWidgetConfig</code> has three fields: pawn class, widget class, show mouse cursor. <code>BP_MortarSimHUD</code> has three entries: Character → prompt, Mortar → mortar UI with cursor, Observer → observer UI. <code>FindConfigForPawn</code> returns the first entry whose class matches (<code>IsA</code>, so child classes match too).</p>
+<p>Adding a new station means adding a row in the Blueprint, not editing C++. That is the Open/Closed principle, applied with data.</p>
+</div>
+<p class="say">A small data table maps pawn class to widget. A new pawn type is a new row, not new code.</p>
+</article>
+
+<article class="qa" data-refs="UMortarUI UForwardObserverUI UInteractionPromptUI">
+<h4>Why C++ widget classes with BindWidget plus a Blueprint layout?</h4>
+<div class="a">
+<p>The case says C++ wherever possible, Blueprint only where needed (UI). The split here:</p>
+<ul>
+<li><b>C++ (<code>UMortarUI</code> etc.)</b>: all logic, meaning which delegates to subscribe to, what to do on click, how to format numbers.</li>
+<li><b>Blueprint (<code>WBP_MortarUI</code>)</b>: only layout, meaning where things are, fonts, colors, the scope mask image.</li>
+</ul>
+<p><code>UPROPERTY(meta = (BindWidget))</code> connects them: when the Blueprint is compiled, the engine looks for a widget with exactly that name (for example <code>FireButton</code>) and assigns it to the C++ pointer. If it's missing, the Blueprint won't compile, so a renamed widget is caught immediately. The C++ classes are <code>Abstract</code>, so you can't accidentally add one without a layout.</p>
+</div>
+<p class="say">C++ holds the logic, the Widget Blueprint holds the layout, and BindWidget links them by name with a compile-time check.</p>
+</article>
+
+<article class="qa" data-refs="UMortarUI UForwardObserverUI">
+<h4>Why delegates and not UMG property bindings?</h4>
+<div class="a">
+<p>UMG's "Bind" feature on a text block calls a function every frame to get the text. For a few labels that adds up, and the text rarely changes. Here every text is set only when its data changes: the fire solution delegate, the target delegate, the zoom delegate, the 10 Hz look-at delegate. Between changes the widgets cost nothing.</p>
+</div>
+<p class="say">Property bindings are evaluated every frame. Delegates update the text only when the value changes.</p>
+</article>
+
+<article class="qa" data-refs="UMortarUI UForwardObserverUI UInteractionPromptUI">
+<h4>Why unbind in NativeDestruct, and why TWeakObjectPtr for the pawn and GameState?</h4>
+<div class="a">
+<p>The widget is destroyed every time you leave a station, but the pawn and the GameState live on. If the widget didn't remove its functions from their delegates, they would keep a reference to a dead widget. Dynamic delegates are usually safe about that, but cleaning up is the correct, explicit habit. <code>NativeDestruct</code> removes the bindings.</p>
+<p>The widget stores the pawn and GameState as <code>TWeakObjectPtr</code>: it uses them but doesn't own them, and they may disappear (the pawn can be destroyed). Each use calls <code>.Get()</code> and checks for null.</p>
+</div>
+<p class="say">The widget dies before the things it listens to, so it unsubscribes on destruct. It holds weak pointers because it doesn't own them.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimHUD UMortarUI">
+<h4>How can the mortar UI use the mouse while Space and the arrow keys still work?</h4>
+<div class="a">
+<p>Three small settings work together:</p>
+<ul>
+<li>The HUD sets <code>FInputModeGameAndUI</code> for the mortar (its table entry has <code>bShowMouseCursor = true</code>). The mouse clicks the UI, and the keyboard still goes to the game.</li>
+<li>The slider and the Fire button have <b>Is Focusable</b> turned off in the designer. Otherwise, after a click they would hold keyboard focus: Space would "press" the focused button and the arrows would move the slider instead of turning the mortar.</li>
+<li>After you type a speed and press Enter, <code>HandleSpeedCommitted</code> calls <code>SetFocusToGameViewport()</code>, so the keyboard goes back to the game.</li>
+</ul>
+<p>The observer uses <code>FInputModeGameOnly</code>: no cursor, the mouse turns the view.</p>
+</div>
+<p class="say">GameAndUI mode for the mortar, non-focusable buttons, and focus returned to the viewport after typing, so the keyboard always drives the game.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimCharacter AMortarPawn AForwardObserverPawn">
+<h4>Enhanced Input: why Started for some actions and Triggered for others?</h4>
+<div class="a">
+<p>Enhanced Input separates <b>Input Actions</b> (what the player wants: Fire, Zoom) from <b>Mapping Contexts</b> (which key does it). A bound function chooses which moment of the action it reacts to:</p>
+<ul>
+<li><code>Started</code>: once, on the frame the key goes down. Used for Fire, Interact, Exit, Mark, and Jump start. One press, one action.</li>
+<li><code>Triggered</code>: every frame while the action is active. Used for Move, Look, Rotate and Zoom, which are continuous values.</li>
+<li><code>Completed</code>: once on release. Used for StopJumping.</li>
+</ul>
+<p>Using <code>Started</code> for Fire also means holding Space doesn't send a Reliable RPC every frame.</p>
+</div>
+<p class="say">Started for one-shot presses like fire, Triggered for continuous axes like rotate and look.</p>
+</article>
+
+<article class="qa" data-refs="MortarSimUIFormat UMortarUI">
+<h4>Why FText, LOCTEXT and a shared format helper?</h4>
+<div class="a">
+<p><code>FText</code> is Unreal's type for text that players read. It supports localization and culture-aware number formatting. <code>LOCTEXT("Key", "Text")</code> marks a string for translation. <code>MortarSimUIFormat</code> holds the three formats every widget uses (location in meters, distance in meters, one-decimal number), so the mortar and observer screens can't show the same value two different ways.</p>
+</div>
+<p class="say">FText for player-facing text, LOCTEXT for localization, and one helper so all screens format numbers the same way.</p>
+</article>
+</div>
+
+<!-- ---------- CONVENTIONS ---------- -->
+<div class="qa-group" id="g-conv" data-title="Code conventions">
+<h3>Code conventions</h3>
+<p class="gi">Small habits from the two UE guides that interviewers notice.</p>
+
+<article class="qa" data-refs="">
+<h4>Why TObjectPtr, and which UPROPERTY specifiers did you use?</h4>
+<div class="a">
+<p><code>TObjectPtr&lt;T&gt;</code> is the UE5 standard for object pointers stored in a <code>UPROPERTY</code>. In shipping builds it is as fast as a raw pointer. In the editor it adds access tracking and supports lazy loading. The <code>UPROPERTY</code> itself is what matters most: it tells the garbage collector about the reference, so the object is not deleted while we point to it.</p>
+<ul>
+<li><code>VisibleAnywhere, BlueprintReadOnly</code> for components: you can inspect them in the editor and in Blueprints, but not replace them.</li>
+<li><code>EditDefaultsOnly</code> for tuning values and asset references (limits, input actions, widget classes): designers set them in the Blueprint class defaults, not per instance in the level.</li>
+<li><code>Replicated</code> / <code>ReplicatedUsing</code> for network state.</li>
+<li><code>Transient</code> for the HUD's active widget: never saved.</li>
+</ul>
+</div>
+<p class="say">UPROPERTY keeps references visible to the GC. TObjectPtr is the UE5 standard. The specifiers say who may edit what: components visible, tuning editable on defaults only.</p>
+</article>
+
+<article class="qa" data-refs="">
+<h4>Why Abstract C++ classes with BP_ children, and no ConstructorHelpers?</h4>
+<div class="a">
+<p>Each gameplay class is <code>UCLASS(Abstract)</code> and has a Blueprint child (<code>BP_MortarPawn</code>, <code>GA_MortarFire</code>, ...) that only fills in data: meshes, input actions, ability classes, limits. You can't place the bare C++ class by mistake, without its assets.</p>
+<p><code>ConstructorHelpers::FObjectFinder</code> would hard-code asset paths in C++. Moving or renaming an asset would break it at runtime, and it loads the asset whenever the class is loaded. Assigning assets in the Blueprint uses normal references that the editor keeps up to date on rename.</p>
+</div>
+<p class="say">C++ defines behavior, Blueprint children set the assets. No hard-coded asset paths that break on rename.</p>
+</article>
+
+<article class="qa" data-refs="">
+<h4>Why IsValid(), a custom log category, and PublicIncludePaths?</h4>
+<div class="a">
+<ul>
+<li><code>IsValid(Obj)</code> checks both "not null" and "not being destroyed". A plain null check passes for an actor that is pending kill.</li>
+<li><code>LogMortarSim</code> instead of <code>LogTemp</code>: our messages can be filtered and their verbosity changed on their own (<code>Log LogMortarSim Verbose</code>).</li>
+<li><code>PublicIncludePaths.Add(ModuleDirectory)</code> in <code>MortarSim.Build.cs</code> lets every file include by folder, such as <code>#include "Stations/MortarPawn.h"</code>, which shows where each class lives.</li>
+<li><code>Public</code> vs <code>Private</code> module dependencies: modules whose types appear in our headers are public, Slate is only used in .cpp files so it is private.</li>
+</ul>
+</div>
+<p class="say">IsValid also catches objects being destroyed, our own log category can be filtered, and folder includes show the structure.</p>
+</article>
+
+<article class="qa" data-refs="">
+<h4>Why is there a second module, MortarSimEditor?</h4>
+<div class="a">
+<p>The editor assets (input actions, Blueprints, widget layouts) are created by Python setup scripts, so the project can be rebuilt from scratch and every value is reviewable as text. Python can create widgets and set their properties, but a Widget Blueprint's widget tree (its root widget and the GUIDs the compiler gives each named widget) is not exposed to Python.</p>
+<p><code>MortarSimEditor</code> fills exactly that gap. It holds one function library, <code>UWidgetBlueprintBuilderLibrary</code>, with two functions: <code>IsWidgetTreeEmpty</code> and <code>AddWidget</code>. Python calls them, and does all the layout work itself.</p>
+<ul>
+<li>It is declared <code>"Type": "Editor"</code> in the .uproject and depends on <code>UMGEditor</code> and <code>UnrealEd</code>. Editor modules are never compiled into a packaged game, so the game module <code>MortarSim</code> stays free of editor code.</li>
+<li>Keeping tooling in its own module is the standard Unreal pattern (game module plus <code>&lt;Game&gt;Editor</code> module). Putting editor-only includes into the runtime module would break packaging.</li>
+<li>The layout script only builds a Widget Blueprint whose tree is empty, so it never overwrites a layout someone has fine-tuned by hand.</li>
+</ul>
+</div>
+<p class="say">It's an editor-only tooling module for the setup scripts. Python can't reach a widget tree, so two small C++ functions do that part. It's never part of the packaged game.</p>
+</article>
+
+<article class="qa" data-refs="">
+<h4>Where is SOLID in this project?</h4>
+<div class="a">
+<ul>
+<li><b>S</b>ingle responsibility: the HUD swaps widgets, the PlayerController swaps input, the GameState stores the target, the preview component only draws dots, the format helper only formats.</li>
+<li><b>O</b>pen/closed: new interactables via the interface, new pawn UIs via the HUD table, new abilities via tags. All without editing existing classes.</li>
+<li><b>L</b>iskov substitution: <code>AMortarPawn</code> and <code>AForwardObserverPawn</code> can be used anywhere an <code>AStationPawn</code> or an <code>IInteractable</code> is expected. They extend the base hooks (<code>OnLocalControlChanged</code>, <code>SetupPlayerInputComponent</code>) and always call <code>Super</code>.</li>
+<li><b>I</b>nterface segregation: <code>IInteractable</code> has only three functions, exactly what the interaction code needs.</li>
+<li><b>D</b>ependency inversion: the character depends on <code>IInteractable</code>, pawns depend on ability tags, UIs depend on delegates. Never on concrete classes on the other side.</li>
+</ul>
+</div>
+<p class="say">I can point to one example per letter: the HUD table and tags for Open/Closed, the interface and delegates for Dependency Inversion.</p>
+</article>
+</div>
+
+<!-- ---------- PERFORMANCE ---------- -->
+<div class="qa-group" id="g-perf" data-title="Performance">
+<h3>Performance</h3>
+<p class="gi">The case says to pay attention to performance. Here is the full list in one place.</p>
+
+<article class="qa" data-refs="">
+<h4>What did you do for performance?</h4>
+<div class="a">
+<ul>
+<li><b>No Tick anywhere in our classes.</b> Every actor and component sets <code>bCanEverTick = false</code>. Work happens on events (overlaps, input, delegates, OnReps) or on a 10 Hz timer.</li>
+<li><b>One draw call for the trajectory</b> with an instanced static mesh, rebuilt only when the aim changes and only on the operator's machine.</li>
+<li><b>No per-frame UI bindings.</b> Text updates on delegates only.</li>
+<li><b>Network:</b> Unreliable for streams, Reliable only for single actions. <code>COND_SkipOwner</code> to avoid echoes. <code>FVector_NetQuantize</code> for positions. Station NetUpdateFrequency 30. The marker isn't replicated at all. Zoom and preview stay local.</li>
+<li><b>Collision and rendering:</b> visual-only components (dots, marker, observer camera, mortar mesh overlaps) have collision, overlap events, shadows or navigation turned off where they don't need them.</li>
+<li><b>Line traces</b> use simple collision (<code>bTraceComplex = false</code>) and the visibility channel.</li>
+<li><b>World Partition:</b> the stations are not spatially loaded, and the marker is spawned at runtime, so neither streams in and out. The loading range is set to cover the firing area.</li>
+<li><b>Foliage:</b> sparse instanced foliage with cull distances and no shadows on grass.</li>
+</ul>
+</div>
+<p class="say">No Tick, event-driven updates, one draw call for the preview, minimal and quantized network traffic, and visual-only components stripped of collision and shadows.</p>
+</article>
+
+<article class="qa" data-refs="AMortarSimCharacter">
+<h4>The character doesn't tick either?</h4>
+<div class="a">
+<p>The character actor's own Tick is off. The <code>UCharacterMovementComponent</code> still ticks itself, because that is where walking, jumping and movement replication happen. That's engine code that must run per frame. Our code adds nothing per frame.</p>
+</div>
+<p class="say">Only the engine's movement component ticks. Our code adds nothing per frame.</p>
+</article>
+</div>
+
+<!-- ---------- LIMITS ---------- -->
+<div class="qa-group" id="g-limits" data-title="Limits &amp; next steps">
+<h3>Limits &amp; what I would improve</h3>
+<p class="gi">Interviewers like hearing that you know the trade-offs. These are honest ones.</p>
+
+<article class="qa" data-refs="AMortarProjectile UMortarFireAbility">
+<h4>What are the known trade-offs of this design?</h4>
+<div class="a">
+<ul>
+<li><b>Fire latency:</b> on a remote client the shell appears about one round trip after pressing Space, because only the server spawns it. A fix is a local cosmetic shell that is replaced when the real one arrives. It's more complex, and not needed for a two-player sim.</li>
+<li><b>Aim stream rate:</b> <code>ServerUpdateFireSolution</code> and <code>ServerUpdateViewRotation</code> are sent every frame while input is active. That is fine for two players. For more, I would throttle to ~20 Hz or only send when the value changed by a threshold.</li>
+<li><b>Barrel smoothness for the other player:</b> it updates at up to 30 Hz with no interpolation. Interpolating the pivots toward the replicated value in a short timer would make it smoother.</li>
+<li><b>One target only:</b> the GameState holds a single target. Several targets would need an array (a <code>FFastArraySerializer</code> for efficient updates).</li>
+<li><b>Preview accuracy:</b> very close but not bit-identical to the movement component (step size and projectile radius).</li>
+<li><b>World Partition:</b> the landscape where shells land must be loaded on the server. That's handled with the loading range now, and would need more care on a much bigger map.</li>
+</ul>
+</div>
+<p class="say">The main trade-off is that the server spawns the shell, so remote players see it one round trip late. I'd add a cosmetic local shell or throttle the aim streams if the scale grew.</p>
+</article>
+
+<article class="qa" data-refs="AMortarProjectile AMortarSimGameState">
+<h4>How would you add the bonuses (minimap, damage, VFX/SFX) to this design?</h4>
+<div class="a">
+<ul>
+<li><b>VFX/SFX:</b> implement the <code>On Impact</code> Blueprint event in <code>BP_MortarProjectile</code> (it already runs on every machine with the exact point): spawn a Niagara system and play a sound at the location. Add a launch sound in the fire flow.</li>
+<li><b>Damage:</b> in <code>HandleHit</code> on the server, find actors in a radius and apply a damage Gameplay Effect (or <code>UGameplayStatics::ApplyRadialDamage</code>). Targets get an ASC with a Health attribute.</li>
+<li><b>Minimap targeting:</b> a scene capture or a static top-down map texture in a widget. Clicking converts the map position to a world location and sends a Reliable server RPC that the server traces down to the ground and writes into the same <code>Auth_SetMarkedTarget</code>. Every existing listener (marker, mortar UI) works unchanged.</li>
+</ul>
+</div>
+<p class="say">Each bonus plugs into an existing hook: the impact event for effects, a GE in the server hit for damage, and the same GameState target for minimap marking.</p>
+</article>
+</div>
+
+        </div>
+        <p class="empty" id="qaEmpty" hidden>No questions match that filter. Try a shorter word such as "replicat" or "tag".</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GLOSSARY ============================== -->
+<section class="block" id="glossary">
+  <div class="wrap">
+    <header>
+      <span class="label">Section 6</span>
+      <h2>Glossary</h2>
+      <p>Short definitions for every engine term used above.</p>
+    </header>
+    <dl class="gloss">
+      <div><dt>Actor</dt><dd>Any object placed or spawned in the world. Has components and can replicate.</dd></div>
+      <div><dt>Pawn / Character</dt><dd>An actor a controller can possess. A Character is a Pawn with a capsule and walking movement.</dd></div>
+      <div><dt>PlayerController</dt><dd>The player's persistent "brain". Exists on the server and the owning client only, and survives pawn changes.</dd></div>
+      <div><dt>Possess</dt><dd>A controller taking control of a pawn. Server only. Moves input, camera and ownership to that pawn.</dd></div>
+      <div><dt>GameMode</dt><dd>Server-only rules of the match. Here it only names the default classes.</dd></div>
+      <div><dt>GameState</dt><dd>Match state replicated to everyone. Holds the marked target.</dd></div>
+      <div><dt>HUD</dt><dd>A per-local-player actor that owns the on-screen UI.</dd></div>
+      <div><dt>Authority</dt><dd>Being the server's copy of an actor. <code>HasAuthority()</code>.</dd></div>
+      <div><dt>Owner / owning connection</dt><dd>The client connection an actor belongs to. Required for that client's Server RPCs.</dd></div>
+      <div><dt>Replication</dt><dd>The server copying actors and property values to clients.</dd></div>
+      <div><dt>RPC</dt><dd>A function call executed on another machine: Server, Client or NetMulticast.</dd></div>
+      <div><dt>Reliable / Unreliable</dt><dd>Resent until it arrives and kept in order, or sent once with no guarantee.</dd></div>
+      <div><dt>OnRep</dt><dd>A function called on a client when a replicated property's new value arrives.</dd></div>
+      <div><dt>COND_SkipOwner</dt><dd>Replication condition: send to everyone except the owning client.</dd></div>
+      <div><dt>Relevancy</dt><dd>Whether an actor is replicated to a client at all. Usually distance based. <code>bAlwaysRelevant</code> overrides it.</dd></div>
+      <div><dt>NetQuantize</dt><dd>Vector types that round and pack values to save bandwidth.</dd></div>
+      <div><dt>ASC</dt><dd>Ability System Component. Holds abilities, effects and tags for one actor.</dd></div>
+      <div><dt>Gameplay Ability (GA)</dt><dd>One action with a lifecycle: activate, commit, end.</dd></div>
+      <div><dt>Gameplay Effect (GE)</dt><dd>A data asset that changes attributes or grants tags, instantly or for a duration.</dd></div>
+      <div><dt>Gameplay Tag</dt><dd>A hierarchical name like <code>Cooldown.Mortar.Fire</code>, used to identify and query things.</dd></div>
+      <div><dt>CommitAbility</dt><dd>Checks and applies the cooldown and cost of an ability. Returns false if it can't.</dd></div>
+      <div><dt>Input Action (IA)</dt><dd>What the player wants to do (Fire, Zoom), with a value type.</dd></div>
+      <div><dt>Input Mapping Context (IMC)</dt><dd>Which keys trigger which actions. One per pawn here.</dd></div>
+      <div><dt>Delegate</dt><dd>A list of functions to call when something happens. Dynamic multicast delegates work in Blueprint too.</dd></div>
+      <div><dt>BindWidget</dt><dd>A meta tag that links a C++ widget pointer to a same-named widget in the Widget Blueprint.</dd></div>
+      <div><dt>TObjectPtr / TWeakObjectPtr</dt><dd>Strong, GC-tracked pointer for UPROPERTYs, and a non-owning pointer that becomes null when the object dies.</dd></div>
+      <div><dt>Instanced Static Mesh</dt><dd>Many copies of one mesh drawn in a single draw call.</dd></div>
+      <div><dt>World Partition</dt><dd>UE5's system that streams parts of a large map in and out by distance.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">MortarSim · UE 5.7 · Source in <code>Source/MortarSim</code>. Setup steps are in <code>SETUP_CHECKLIST.md</code>, key bindings and the test procedure in <code>README.md</code>.</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------- Class data
+  const LANES = [
+    { id: "player", title: "Player & input" },
+    { id: "stations", title: "Stations" },
+    { id: "gameplay", title: "Gameplay (GAS & shell)" },
+    { id: "shared", title: "Shared state & rules" },
+    { id: "ui", title: "UI" }
+  ];
+
+  const CLASSES = [
+    { id: "AMortarSimCharacter", lane: "player", file: "Characters/MortarSimCharacter", short: "On-foot first-person character, F to interact.",
+      runs: ["a"], role: "The pawn every player spawns as. Same first-person setup as the UE 5.7 template (arms mesh only you see, full body others see), plus the F key.",
+      points: ["Move / Look / Jump bound with Enhanced Input.", "F (IA_Interact, Started) calls InteractionComponent->TryInteract().", "PawnClientRestart asks the PlayerController to activate IMC_Character.", "Gets parked at a station's OperatorPoint while you operate it, so others see you there."],
+      code: "void AMortarSimCharacter::PawnClientRestart()\n{\n\tSuper::PawnClientRestart();\n\tif (AMortarSimPlayerController* PlayerController = GetController<AMortarSimPlayerController>())\n\t{\n\t\tPlayerController->SetPawnMappingContext(InputMappingContext);\n\t}\n}",
+      uses: [["UInteractionComponent", "owns it, calls TryInteract on F"], ["AMortarSimPlayerController", "asks it to swap the IMC"]] },
+    { id: "UInteractionComponent", lane: "player", file: "Interaction/InteractionComponent", short: "Finds stations by overlap, sends the F request.",
+      runs: ["c", "s"], role: "Lives on the character. Tracks the interactable in range with overlap events (no Tick) and sends the Reliable ServerInteract RPC. The server validates distance and occupancy before calling Interact.",
+      points: ["OnActorBeginOverlap / EndOverlap on the owner set FocusedActor.", "Broadcasts OnFocusedInteractableChanged for the prompt widget.", "ServerInteract (Reliable) re-checks: valid pawn, IInteractable, distance ≤ 500 cm, CanInteract.", "Replicated by default so it may send its own Server RPC."],
+      code: "void UInteractionComponent::ServerInteract_Implementation(AActor* TargetActor)\n{\n\tAPawn* OwnerPawn = GetOwner<APawn>();\n\tIInteractable* Interactable = Cast<IInteractable>(TargetActor);\n\tif (!IsValid(OwnerPawn) || !Interactable) return;\n\n\tif (FVector::Dist(OwnerPawn->GetActorLocation(), TargetActor->GetActorLocation()) > MaxInteractionDistance) return;\n\tif (!Interactable->CanInteract(OwnerPawn)) return;\n\n\tInteractable->Interact(OwnerPawn);\n}",
+      uses: [["IInteractable", "only knows stations through this interface"]] },
+    { id: "IInteractable", lane: "player", file: "Interaction/Interactable.h", short: "C++ interface: CanInteract, Interact, prompt.",
+      runs: ["a"], role: "The contract for anything usable with F. The character side depends only on this, never on station classes (Dependency Inversion). C++-only, so a plain Cast works.",
+      points: ["CanInteract(const APawn*): false while occupied.", "Interact(APawn*): server only, performs the possession.", "GetInteractionPrompt(): text such as \"Press F to operate Mortar\"."],
+      code: "UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))\nclass UInteractable : public UInterface { GENERATED_BODY() };\n\nclass MORTARSIM_API IInteractable\n{\n\tGENERATED_BODY()\npublic:\n\tvirtual bool CanInteract(const APawn* InteractingPawn) const = 0;\n\tvirtual void Interact(APawn* InteractingPawn) = 0;\n\tvirtual FText GetInteractionPrompt() const = 0;\n};",
+      uses: [] },
+    { id: "AMortarSimPlayerController", lane: "player", file: "Core/MortarSimPlayerController", short: "Swaps input contexts, frees stations on disconnect.",
+      runs: ["c", "s"], role: "The player's brain that survives pawn swaps. Replaces all input mappings with the new pawn's IMC, and on disconnect releases any station before the engine destroys the pawn.",
+      points: ["SetPawnMappingContext: ClearAllMappings() then AddMappingContext(new, 0). Local controller only.", "PawnLeavingGame: if the pawn is a station, Auth_ReleaseOperator() first, then Super destroys the character."],
+      code: "void AMortarSimPlayerController::PawnLeavingGame()\n{\n\tif (AStationPawn* Station = GetPawn<AStationPawn>())\n\t{\n\t\tStation->Auth_ReleaseOperator();\n\t}\n\tSuper::PawnLeavingGame();\n}",
+      uses: [["AStationPawn", "releases it on disconnect"]] },
+
+    { id: "AStationPawn", lane: "stations", file: "Stations/StationPawn", short: "Base for both stations: occupancy, ASC, exit.",
+      runs: ["s", "a"], role: "Abstract base for the Mortar and the Observer. Implements IInteractable, owns the Ability System Component, tracks occupancy, parks the character, handles exit, and gives subclasses an \"am I the local operator?\" hook.",
+      points: ["AutoPossessAI = Disabled, bAlwaysRelevant, NetUpdateFrequency 30, not spatially loaded.", "Interact: store ReturnPawn, teleport character to OperatorPoint, Possess(this), then keep the character owned so its body stays hidden from the first-person camera.", "PossessedBy / UnPossessed set the replicated bIsOccupied.", "ASC: Mixed mode, InitAbilityActorInfo(this, this), abilities granted on the server.", "F in station → ServerExitStation (Reliable) → Auth_ReleaseOperator.", "NotifyControllerChanged → OnLocalControlChanged(IsLocallyControlled())."],
+      code: "void AStationPawn::Interact(APawn* InteractingPawn)\n{\n\tif (!HasAuthority() || !IsValid(InteractingPawn)) return;\n\tAController* PlayerController = InteractingPawn->GetController();\n\tif (!PlayerController) return;\n\n\tReturnPawn = InteractingPawn;\n\tInteractingPawn->SetActorLocationAndRotation(OperatorPoint->GetComponentLocation(),\n\t\tOperatorPoint->GetComponentRotation(), false, nullptr, ETeleportType::TeleportPhysics);\n\tPlayerController->Possess(this);\n\n\t// Keep the parked character owned: its OwnerNoSee body stays hidden from the first-person camera.\n\tInteractingPawn->SetOwner(PlayerController);\n}",
+      uses: [["IInteractable", "implements it"], ["AMortarSimPlayerController", "asks it to swap the IMC"], ["MortarSimGameplayTags", "activates abilities by tag"]] },
+    { id: "AMortarPawn", lane: "stations", file: "Stations/MortarPawn", short: "Yaw/pitch/speed aim, preview, fire request.",
+      runs: ["c", "s", "a"], role: "The mortar. Arrow keys turn it ±45°, the UI sets pitch 45–90° and speed. The operator sees a dotted preview. Space or the Fire button asks the server to fire.",
+      points: ["FMortarFireSolution {YawOffset, Pitch, LaunchSpeed} replicated with COND_SkipOwner.", "Local change → ApplyFireSolution (clamp, pivots, preview, delegate) → ServerUpdateFireSolution (Unreliable).", "ServerFire(FinalSolution) (Reliable): clamp, then TryActivateAbilityByTag(Ability.Mortar.Fire).", "GetMuzzleLocation / GetLaunchVelocity shared by preview and ability.", "First-person camera on OperatorPoint (eye height 64 cm), which turns with YawPivot.", "MortarMesh (base) on YawPivot, BarrelMesh on PitchPivot: only the barrel tilts."],
+      code: "void AMortarPawn::ServerFire_Implementation(const FMortarFireSolution& FinalSolution)\n{\n\t// Clamp again on the server: never trust values coming from a client.\n\tApplyFireSolution(FinalSolution);\n\tTryActivateAbilityByTag(MortarSimGameplayTags::Ability_Mortar_Fire);\n}\n\nFVector AMortarPawn::GetLaunchVelocity() const\n{\n\treturn MuzzlePoint->GetForwardVector() * FireSolution.LaunchSpeed;\n}",
+      uses: [["AStationPawn", "inherits from it"], ["UTrajectoryPreviewComponent", "draws the dotted path"], ["UMortarFireAbility", "activates it by tag on the server"], ["MortarSimGameplayTags", "uses Ability.Mortar.Fire"]] },
+    { id: "AForwardObserverPawn", lane: "stations", file: "Stations/ForwardObserverPawn", short: "Camera-on-tripod view, zoom, look-at trace, mark.",
+      runs: ["c", "s", "a"], role: "The spotter station. Mouse turns the view (pitch ±45°), the wheel zooms the FOV 5–40°, a 0.1 s timer reports the point under the crosshair, and L asks the server to mark it.",
+      points: ["ViewRotation replicated with COND_SkipOwner, streamed with Unreliable ServerUpdateViewRotation.", "Sensitivity scaled by FOV / MaxFOV.", "Zoom is local only.", "ServerMarkTarget(FinalRotation) (Reliable) → ability by tag.", "TraceView shared by the UI timer and the server ability.", "TripodMesh stays put; OpticsMesh on OpticsHeadPivot pans and tilts with the view. Both OwnerNoSee."],
+      code: "void AForwardObserverPawn::ServerMarkTarget_Implementation(FRotator FinalRotation)\n{\n\tApplyViewRotation(ClampViewRotation(FinalRotation));\n\tTryActivateAbilityByTag(MortarSimGameplayTags::Ability_Observer_MarkTarget);\n}\n\nbool AForwardObserverPawn::TraceView(FHitResult& OutHit) const\n{\n\tconst FVector TraceStart = Camera->GetComponentLocation();\n\tconst FVector TraceEnd = TraceStart + Camera->GetForwardVector() * MaxTraceDistance;\n\tFCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ObserverViewTrace), false, this);\n\treturn GetWorld()->LineTraceSingleByChannel(OutHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams);\n}",
+      uses: [["AStationPawn", "inherits from it"], ["UMarkTargetAbility", "activates it by tag on the server"], ["MortarSimGameplayTags", "uses Ability.Observer.MarkTarget"]] },
+    { id: "UTrajectoryPreviewComponent", lane: "stations", file: "Stations/TrajectoryPreviewComponent", short: "Instanced dots along the predicted path.",
+      runs: ["c"], role: "An Instanced Static Mesh Component. PredictProjectilePath simulates the arc, and one dot instance is placed per 0.1 s step. The whole path is one draw call.",
+      points: ["Collision, overlaps, shadows and navigation all off.", "ShowPath only on aim change, HidePath when the operator leaves.", "Same gravity as the projectile (scale 1)."],
+      code: "FPredictProjectilePathParams PathParams(0.0f, StartLocation, LaunchVelocity, MaxSimulationTime, ECC_Visibility, IgnoredActor);\nPathParams.bTraceWithCollision = true;\nPathParams.SimFrequency = 1.0f / SecondsBetweenPoints;\nFPredictProjectilePathResult PathResult;\nUGameplayStatics::PredictProjectilePath(this, PathParams, PathResult);\n// ... one FTransform per point ...\nClearInstances();\nAddInstances(PointTransforms, false, /*bWorldSpace*/ true, false);",
+      uses: [] },
+
+    { id: "UMortarFireAbility", lane: "gameplay", file: "Abilities/MortarFireAbility", short: "Server-only GA: cooldown, spawn shell.",
+      runs: ["s"], role: "Fires one shell. ServerOnly, InstancedPerActor, asset tag Ability.Mortar.Fire. Commit (2 s cooldown GE) → deferred spawn at the muzzle with the launch velocity → End.",
+      points: ["CommitAbility fails during cooldown → EndAbility(cancelled).", "SpawnActorDeferred → InitLaunchVelocity → FinishSpawning.", "Owner and Instigator = the mortar.", "GA_MortarFire sets ProjectileClass and the cooldown GE."],
+      code: "if (!CommitAbility(Handle, ActorInfo, ActivationInfo))\n{\n\tEndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ true);\n\treturn;\n}\nAMortarPawn* Mortar = Cast<AMortarPawn>(GetAvatarActorFromActorInfo());\nif (IsValid(Mortar) && ProjectileClass)\n{\n\tSpawnProjectile(*Mortar);\n}\nEndAbility(Handle, ActorInfo, ActivationInfo, true, /*bWasCancelled*/ false);",
+      uses: [["AMortarPawn", "reads muzzle and launch velocity"], ["AMortarProjectile", "spawns it"], ["MortarSimGameplayTags", "its asset tag"]] },
+    { id: "UMarkTargetAbility", lane: "gameplay", file: "Abilities/MarkTargetAbility", short: "Server-only GA: trace, write target.",
+      runs: ["s"], role: "Marks the point under the observer's crosshair. ServerOnly, so the trace happens in the server's world. Commit (0.5 s cooldown) → TraceView → GameState->Auth_SetMarkedTarget → End.",
+      points: ["Client only sends a rotation, never a location (anti-cheat).", "Writes location and observer distance into the GameState."],
+      code: "const AForwardObserverPawn* Observer = Cast<AForwardObserverPawn>(GetAvatarActorFromActorInfo());\nAMortarSimGameState* GameState = GetWorld()->GetGameState<AMortarSimGameState>();\nFHitResult Hit;\nif (IsValid(Observer) && IsValid(GameState) && Observer->TraceView(Hit))\n{\n\tGameState->Auth_SetMarkedTarget(Hit.ImpactPoint, Hit.Distance);\n}",
+      uses: [["AForwardObserverPawn", "calls TraceView"], ["AMortarSimGameState", "writes the marked target"], ["MortarSimGameplayTags", "its asset tag"]] },
+    { id: "AMortarProjectile", lane: "gameplay", file: "Projectiles/MortarProjectile", short: "Replicated ballistic shell, server impact.",
+      runs: ["s", "a"], role: "The shell. Spawned by the server, replicated with movement, always relevant. The ProjectileMovementComponent applies gravity for a real parabola. Only the server detects the hit and multicasts the exact point.",
+      points: ["InitialSpeed 0, world-space velocity, gravity scale 1, rotation follows velocity.", "PostNetReceiveVelocity copies velocity into the movement component on clients.", "HandleHit (server, once) → MulticastImpact (Reliable) → SetLifeSpan(3 s).", "Impact: stop, snap, hide mesh, debug sphere, On Impact BP event (VFX hook).", "InitialLifeSpan 30 s safety net."],
+      code: "void AMortarProjectile::HandleHit(UPrimitiveComponent*, AActor*, UPrimitiveComponent*, FVector, const FHitResult& Hit)\n{\n\tif (bHasImpacted) return;\n\tbHasImpacted = true;\n\tMulticastImpact(Hit.ImpactPoint);\n\tSetLifeSpan(ImpactLingerTime);\n}\n\nvoid AMortarProjectile::MulticastImpact_Implementation(FVector_NetQuantize ImpactLocation)\n{\n\tProjectileMovement->StopMovementImmediately();\n\tSetActorLocation(ImpactLocation);\n\tSetActorEnableCollision(false);\n\tProjectileMesh->SetVisibility(false);\n\tReceiveImpact(ImpactLocation);\n}",
+      uses: [] },
+    { id: "MortarSimGameplayTags", lane: "gameplay", file: "MortarSimGameplayTags", short: "Four native gameplay tags.",
+      runs: ["a"], role: "Declares the tags in C++ so typos are compile errors: Ability.Mortar.Fire, Ability.Observer.MarkTarget, Cooldown.Mortar.Fire, Cooldown.Observer.MarkTarget.",
+      points: ["Ability tags: activate abilities without knowing their class.", "Cooldown tags: granted by the GE_ cooldown effects while active."],
+      code: "namespace MortarSimGameplayTags\n{\n\tUE_DEFINE_GAMEPLAY_TAG(Ability_Mortar_Fire, \"Ability.Mortar.Fire\");\n\tUE_DEFINE_GAMEPLAY_TAG(Ability_Observer_MarkTarget, \"Ability.Observer.MarkTarget\");\n\tUE_DEFINE_GAMEPLAY_TAG(Cooldown_Mortar_Fire, \"Cooldown.Mortar.Fire\");\n\tUE_DEFINE_GAMEPLAY_TAG(Cooldown_Observer_MarkTarget, \"Cooldown.Observer.MarkTarget\");\n}",
+      uses: [] },
+
+    { id: "AMortarSimGameState", lane: "shared", file: "Core/MortarSimGameState", short: "Single source of truth for the target.",
+      runs: ["s", "a"], role: "Replicated to everyone for the whole match. Holds FMarkedTargetInfo {Location (NetQuantize), DistanceFromObserver, bIsSet}. The server writes it, OnRep broadcasts OnMarkedTargetChanged to every listener.",
+      points: ["Auth_SetMarkedTarget: check(HasAuthority()), set fields, call OnRep manually for the host.", "Listeners: Mortar UI, Observer UI, TargetMarker.", "BeginPlay spawns the local TargetMarker (TargetMarkerClass set in BP_MortarSimGameState); skipped on a dedicated server."],
+      code: "void AMortarSimGameState::Auth_SetMarkedTarget(const FVector& TargetLocation, float DistanceFromObserver)\n{\n\tcheck(HasAuthority());\n\tMarkedTarget.Location = TargetLocation;\n\tMarkedTarget.DistanceFromObserver = DistanceFromObserver;\n\tMarkedTarget.bIsSet = true;\n\n\t// OnRep only runs on clients. Call it here so the listen-server host updates too.\n\tOnRep_MarkedTarget();\n}",
+      uses: [["ATargetMarker", "spawns one locally in BeginPlay (not on a dedicated server)"]] },
+    { id: "ATargetMarker", lane: "shared", file: "Targeting/TargetMarker", short: "Local beam spawned per machine, follows the target.",
+      runs: ["a"], role: "A tall beam. Not placed in the level: the GameState spawns one local copy on every machine with a screen. Not replicated: each copy moves itself when the GameState delegate fires. Hidden until a target is set.",
+      points: ["No collision, no shadows.", "Calls its handler once in BeginPlay for late joiners."],
+      code: "void ATargetMarker::HandleMarkedTargetChanged(const FMarkedTargetInfo& TargetInfo)\n{\n\tSetActorHiddenInGame(!TargetInfo.bIsSet);\n\tif (TargetInfo.bIsSet)\n\t{\n\t\tSetActorLocation(TargetInfo.Location);\n\t}\n}",
+      uses: [["AMortarSimGameState", "listens to OnMarkedTargetChanged"]] },
+    { id: "AMortarSimGameMode", lane: "shared", file: "Core/MortarSimGameMode", short: "Server rules: names the default classes.",
+      runs: ["s"], role: "Server-only. Sets the GameState, PlayerController and HUD classes. BP_MortarSimGameMode adds the default pawn (BP_MortarSimCharacter) and the BP HUD.",
+      points: ["Kept tiny on purpose: no gameplay logic lives here."],
+      code: "AMortarSimGameMode::AMortarSimGameMode()\n{\n\tGameStateClass = AMortarSimGameState::StaticClass();\n\tPlayerControllerClass = AMortarSimPlayerController::StaticClass();\n\tHUDClass = AMortarSimHUD::StaticClass();\n}",
+      uses: [["AMortarSimGameState", "sets as GameStateClass"], ["AMortarSimPlayerController", "sets as PlayerControllerClass"], ["AMortarSimHUD", "sets as HUDClass"]] },
+
+    { id: "AMortarSimHUD", lane: "ui", file: "Core/MortarSimHUD", short: "Swaps widgets when the pawn changes.",
+      runs: ["c"], role: "Exists only on the local machine. Listens to OnPossessedPawnChanged and uses a data table {PawnClass, WidgetClass, bShowMouseCursor} to show the right widget and input mode.",
+      points: ["Removes the old widget, creates the new one.", "GameAndUI + cursor for the mortar, GameOnly for the observer and character.", "New pawn type = new table row, no code."],
+      code: "void AMortarSimHUD::ShowWidgetForPawn(APawn* Pawn)\n{\n\tif (IsValid(ActiveWidget)) { ActiveWidget->RemoveFromParent(); ActiveWidget = nullptr; }\n\tconst FPawnWidgetConfig* Config = FindConfigForPawn(Pawn);\n\tif (!Config) { ApplyInputMode(false); return; }\n\tif (Config->WidgetClass)\n\t{\n\t\tActiveWidget = CreateWidget<UUserWidget>(GetOwningPlayerController(), Config->WidgetClass);\n\t\tActiveWidget->AddToViewport();\n\t}\n\tApplyInputMode(Config->bShowMouseCursor);\n}",
+      uses: [["UMortarUI", "creates it for the mortar"], ["UForwardObserverUI", "creates it for the observer"], ["UInteractionPromptUI", "creates it for the character"]] },
+    { id: "UMortarUI", lane: "ui", file: "UI/MortarUI", short: "Speed, pitch, Fire button, target data.",
+      runs: ["c"], role: "The operator's screen. Speed spin box (m/s), 45–90° pitch slider, Fire button, yaw/pitch readouts, and the observer's target coordinates with the distance from the mortar.",
+      points: ["Ranges read from the pawn, so limits live in one place.", "Listens to OnFireSolutionChanged and OnMarkedTargetChanged.", "Unbinds in NativeDestruct, weak pointers to pawn and GameState.", "Returns keyboard focus to the game after typing a speed."],
+      code: "void UMortarUI::HandleTargetChanged(const FMarkedTargetInfo& TargetInfo)\n{\n\tconst AMortarPawn* Mortar = MortarPawn.Get();\n\tif (!TargetInfo.bIsSet || !Mortar) { /* waiting for observer */ return; }\n\n\tconst float DistanceFromMortar = FVector::Dist(Mortar->GetActorLocation(), TargetInfo.Location);\n\tTargetCoordinatesText->SetText(MortarSimUIFormat::LocationInMeters(TargetInfo.Location));\n\tTargetDistanceText->SetText(FText::Format(LOCTEXT(\"TargetDistance\", \"Distance: {0}  (observer: {1})\"),\n\t\tMortarSimUIFormat::DistanceInMeters(DistanceFromMortar),\n\t\tMortarSimUIFormat::DistanceInMeters(TargetInfo.DistanceFromObserver)));\n}",
+      uses: [["AMortarPawn", "sets pitch/speed, requests fire, listens"], ["AMortarSimGameState", "listens to the target"], ["MortarSimUIFormat", "formats meters"]] },
+    { id: "UForwardObserverUI", lane: "ui", file: "UI/ForwardObserverUI", short: "Scope mask, look-at info, zoom, mark.",
+      runs: ["c"], role: "The observer's screen. The scope mask and crosshair are layout only. C++ fills in the live coordinates and distance under the crosshair, the zoom, and the last marked target.",
+      points: ["Listens to OnLookAtUpdated (10 Hz), OnZoomChanged, OnMarkedTargetChanged."],
+      code: "void UForwardObserverUI::HandleLookAtUpdated(bool bHasHit, FVector LookAtLocation, float Distance)\n{\n\tif (!bHasHit) { LookAtCoordinatesText->SetText(LOCTEXT(\"OutOfRange\", \"Out of range\")); return; }\n\tLookAtCoordinatesText->SetText(MortarSimUIFormat::LocationInMeters(LookAtLocation));\n\tLookAtDistanceText->SetText(FText::Format(LOCTEXT(\"Distance\", \"Distance: {0}\"),\n\t\tMortarSimUIFormat::DistanceInMeters(Distance)));\n}",
+      uses: [["AForwardObserverPawn", "listens to look-at and zoom"], ["AMortarSimGameState", "listens to the target"], ["MortarSimUIFormat", "formats meters"]] },
+    { id: "UInteractionPromptUI", lane: "ui", file: "UI/InteractionPromptUI", short: "\"Press F to operate …\" prompt.",
+      runs: ["c"], role: "The on-foot screen. Shows the focused station's prompt text, or hides it when nothing is in range.",
+      points: ["Finds the InteractionComponent on the owning pawn.", "Text comes from IInteractable::GetInteractionPrompt (shows \"in use\" when occupied)."],
+      code: "void UInteractionPromptUI::HandleFocusedInteractableChanged(AActor* FocusedActor)\n{\n\tconst IInteractable* Interactable = Cast<IInteractable>(FocusedActor);\n\tif (!Interactable) { PromptText->SetVisibility(ESlateVisibility::Collapsed); return; }\n\tPromptText->SetText(Interactable->GetInteractionPrompt());\n\tPromptText->SetVisibility(ESlateVisibility::HitTestInvisible);\n}",
+      uses: [["UInteractionComponent", "listens to focus changes"], ["IInteractable", "reads the prompt text"]] },
+    { id: "MortarSimUIFormat", lane: "ui", file: "UI/MortarSimUIFormat", short: "cm → m text helpers.",
+      runs: ["c"], role: "Three free functions and one constant (CentimetersPerMeter = 100) shared by every widget, so all screens format numbers the same way.",
+      points: ["LocationInMeters, DistanceInMeters, Number (one decimal)."],
+      code: "FText DistanceInMeters(float DistanceInCm)\n{\n\treturn FText::Format(LOCTEXT(\"Meters\", \"{0} m\"), Number(DistanceInCm / CentimetersPerMeter));\n}",
+      uses: [] }
+  ];
+
+  const byId = Object.fromEntries(CLASSES.map(c => [c.id, c]));
+  const usedBy = {};
+  CLASSES.forEach(c => c.uses.forEach(([to, label]) => { (usedBy[to] = usedBy[to] || []).push([c.id, label]); }));
+  const RUN_LABEL = { c: "Owning client", s: "Server", a: "Everyone" };
+
+  const mapGrid = document.getElementById("mapGrid");
+  const panel = document.getElementById("panel");
+  const cardEls = {};
+
+  LANES.forEach(lane => {
+    const col = document.createElement("div");
+    col.className = "lane";
+    const h = document.createElement("div");
+    h.className = "label";
+    h.textContent = lane.title;
+    col.appendChild(h);
+    CLASSES.filter(c => c.lane === lane.id).forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "card";
+      b.id = "card-" + c.id;
+      b.setAttribute("aria-pressed", "false");
+      const n = document.createElement("span"); n.className = "n"; n.textContent = c.id;
+      const d = document.createElement("span"); d.className = "d"; d.textContent = c.short;
+      b.append(n, d);
+      b.addEventListener("click", () => select(c.id, false));
+      cardEls[c.id] = b;
+      col.appendChild(b);
+    });
+    mapGrid.appendChild(col);
+  });
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function questionsFor(id) {
+    return Array.from(document.querySelectorAll(".qa")).filter(q => (q.dataset.refs || "").split(" ").includes(id));
+  }
+
+  function select(id, scroll) {
+    const c = byId[id];
+    if (!c) return;
+    mapGrid.classList.add("focus");
+    Object.values(cardEls).forEach(e => { e.classList.remove("sel", "out", "in"); e.setAttribute("aria-pressed", "false"); });
+    cardEls[id].classList.add("sel");
+    cardEls[id].setAttribute("aria-pressed", "true");
+    c.uses.forEach(([to]) => cardEls[to] && cardEls[to].classList.add("out"));
+    (usedBy[id] || []).forEach(([from]) => cardEls[from] && !cardEls[from].classList.contains("out") && cardEls[from].classList.add("in"));
+
+    panel.replaceChildren();
+    const head = el("div", "head");
+    head.appendChild(el("h3", null, c.id));
+    head.appendChild(el("span", "label", "Source/MortarSim/" + c.file + (c.file.endsWith(".h") ? "" : ".h / .cpp")));
+    c.runs.forEach(r => head.appendChild(el("span", "m " + r, RUN_LABEL[r])));
+    panel.appendChild(head);
+    panel.appendChild(el("p", null, c.role));
+
+    const cols = el("div", "cols");
+    const left = el("div");
+    left.style.display = "grid"; left.style.gap = "8px";
+    left.appendChild(el("span", "label", "Key points"));
+    const ul = el("ul");
+    c.points.forEach(p => ul.appendChild(el("li", null, p)));
+    left.appendChild(ul);
+
+    const right = el("div", "links");
+    right.appendChild(el("span", "label", "Connections"));
+    const add = (dir, other, label) => {
+      const b = el("button");
+      b.type = "button";
+      b.append(el("span", "dir", dir), el("b", null, other), el("span", null, label));
+      b.addEventListener("click", () => select(other, true));
+      right.appendChild(b);
+    };
+    c.uses.forEach(([to, label]) => add("uses →", to, label));
+    (usedBy[id] || []).forEach(([from, label]) => add("← used by", from, label));
+    if (!c.uses.length && !(usedBy[id] || []).length) right.appendChild(el("p", "label", "No direct links"));
+    cols.append(left, right);
+    panel.appendChild(cols);
+
+    panel.appendChild(el("span", "label", "Snippet"));
+    const pre = el("pre"); pre.textContent = c.code; panel.appendChild(pre);
+
+    const qs = questionsFor(id);
+    if (qs.length) {
+      const box = el("div", "links");
+      box.appendChild(el("span", "label", "Related interview questions (" + qs.length + ")"));
+      qs.forEach(q => {
+        const b = el("button");
+        b.type = "button";
+        b.textContent = q.querySelector("h4").textContent;
+        b.addEventListener("click", () => { resetSearch(); q.scrollIntoView({ block: "start" }); });
+        box.appendChild(b);
+      });
+      panel.appendChild(box);
+    }
+    if (scroll) document.getElementById("map").scrollIntoView({ block: "start" });
+  }
+
+  // ---------------------------------------------------------------- Flows
+  // lane: c = owning client, s = server, cs = client -> server RPC, o = other clients, a = everyone
+  const FLOWS = [
+    { id: "enter", title: "Enter a station (F)", intro: "The character walks into a station's trigger sphere and presses F. The server validates, possesses the station, and every machine reacts.",
+      steps: [
+        ["c", "Overlap sets the focused station", "The character's capsule enters the 250 cm InteractionSphere. The prompt widget shows \"Press F to operate Mortar\".", "UInteractionComponent::HandleOwnerBeginOverlap"],
+        ["cs", "F pressed → ServerInteract (Reliable)", "IA_Interact Started → TryInteract → the RPC carries the focused actor.", "AMortarSimCharacter::HandleInteractInput"],
+        ["s", "Server validates", "Valid pawn, implements IInteractable, distance ≤ 500 cm, CanInteract (not occupied). Any failure → return.", "UInteractionComponent::ServerInteract_Implementation"],
+        ["s", "Park the character, possess the station", "Store ReturnPawn, teleport the character to OperatorPoint, PlayerController->Possess(station), SetOwner(PlayerController) on the parked character.", "AStationPawn::Interact"],
+        ["s", "PossessedBy", "bIsOccupied = true, owner = the PlayerController, ASC actor info refreshed. NotifyControllerChanged runs.", "AStationPawn::PossessedBy"],
+        ["o", "Others see it", "Character position replicates (standing at the station). bIsOccupied replicates, so the prompt says \"in use\".", "Replication"],
+        ["c", "HUD swaps the widget", "OnRep_Pawn → OnPossessedPawnChanged → the HUD creates the Mortar or Observer UI and sets the input mode.", "AMortarSimHUD::HandlePossessedPawnChanged"],
+        ["c", "Input and camera switch", "PawnClientRestart → SetupPlayerInputComponent + IMC swap. The view target is now the station's camera.", "AStationPawn::PawnClientRestart"],
+        ["c", "Local-only work starts", "OnRep_Controller → NotifyControllerChanged → OnLocalControlChanged(true): preview drawn, or look-at timer started.", "AStationPawn::NotifyControllerChanged"]
+      ] },
+    { id: "aim", title: "Aim the mortar", intro: "Arrow keys, the pitch slider and the speed box all go through the same path: apply locally for instant feedback, stream to the server, replicate to the other player.",
+      steps: [
+        ["c", "Input changes the solution", "Arrows: YawOffset += axis × 30°/s × DeltaSeconds. UI: SetLaunchPitch / SetLaunchSpeed.", "AMortarPawn::HandleRotateInput"],
+        ["c", "ApplyFireSolution", "Clamp → rotate YawPivot and PitchPivot → redraw dotted preview → broadcast to the UI.", "AMortarPawn::ApplyFireSolution"],
+        ["cs", "ServerUpdateFireSolution (Unreliable)", "Full state every time. Skipped on the listen-server host, which already is the server.", "AMortarPawn::ChangeFireSolutionLocally"],
+        ["s", "Server applies and clamps", "Same ApplyFireSolution. The replicated FireSolution property changes.", "AMortarPawn::ServerUpdateFireSolution_Implementation"],
+        ["o", "Barrel turns for the other player", "FireSolution replicates with COND_SkipOwner (up to 30/s) → OnRep_FireSolution → pivots rotate.", "AMortarPawn::OnRep_FireSolution"]
+      ] },
+    { id: "fire", title: "Fire", intro: "Space or the Fire button. The only Reliable message is the request. Everything after that is decided on the server and replicated.",
+      steps: [
+        ["cs", "RequestFire → ServerFire (Reliable)", "Carries the exact solution the player saw.", "AMortarPawn::RequestFire"],
+        ["s", "Clamp, activate by tag", "ApplyFireSolution(FinalSolution) → TryActivateAbilityByTag(Ability.Mortar.Fire).", "AMortarPawn::ServerFire_Implementation"],
+        ["s", "CommitAbility", "Cooldown tag present → end as cancelled. Otherwise apply GE_MortarFireCooldown (2 s).", "UMortarFireAbility::ActivateAbility"],
+        ["s", "Deferred spawn", "SpawnActorDeferred at the muzzle → InitLaunchVelocity → FinishSpawning. EndAbility.", "UMortarFireAbility::SpawnProjectile"],
+        ["a", "Shell flies on every machine", "Replicated actor (always relevant). Clients get location + velocity → PostNetReceiveVelocity → same parabola.", "AMortarProjectile::PostNetReceiveVelocity"],
+        ["s", "Server detects the hit", "OnComponentHit (bound only on the server) → bHasImpacted → MulticastImpact(ImpactPoint) → SetLifeSpan(3 s).", "AMortarProjectile::HandleHit"],
+        ["a", "Impact everywhere, same spot", "Stop, snap to the server's point, hide the mesh, debug sphere, On Impact Blueprint event.", "AMortarProjectile::MulticastImpact_Implementation"]
+      ] },
+    { id: "mark", title: "Look & mark a target", intro: "The observer looks around, sees live coordinates, and presses L. The server traces, stores the target in the GameState, and both players see the marker.",
+      steps: [
+        ["c", "Mouse turns the view", "Rotation += axis × sensitivity × (FOV / 40), pitch clamped ±45°, applied to ViewPivot.", "AForwardObserverPawn::HandleLookInput"],
+        ["cs", "ServerUpdateViewRotation (Unreliable)", "Cosmetic stream.", "AForwardObserverPawn::HandleLookInput"],
+        ["o", "Camera turns for others", "ViewRotation replicates with COND_SkipOwner → OnRep_ViewRotation → view pivot and tripod head.", "AForwardObserverPawn::OnRep_ViewRotation"],
+        ["c", "Live look-at info (10 Hz)", "Timer → TraceView → OnLookAtUpdated → UI shows coordinates and distance.", "AForwardObserverPawn::UpdateLookAtInfo"],
+        ["cs", "L → ServerMarkTarget (Reliable)", "Sends only the final view rotation, never a location.", "AForwardObserverPawn::RequestMarkTarget"],
+        ["s", "Ability traces on the server", "Clamp + apply rotation → ability by tag → Commit (0.5 s) → TraceView in the server's world.", "UMarkTargetAbility::ActivateAbility"],
+        ["s", "Store in the GameState", "Auth_SetMarkedTarget sets the struct and calls OnRep_MarkedTarget for the host.", "AMortarSimGameState::Auth_SetMarkedTarget"],
+        ["a", "Everyone updates", "MarkedTarget replicates → OnRep → OnMarkedTargetChanged → marker moves and shows, Mortar UI shows coordinates and distance from the mortar.", "ATargetMarker / UMortarUI"]
+      ] },
+    { id: "exit", title: "Exit & disconnect", intro: "F inside a station returns you to your character. A disconnect does the same before the engine cleans up, so the station is never destroyed.",
+      steps: [
+        ["cs", "F → ServerExitStation (Reliable)", "IA_ExitStation is mapped to F in the station IMCs.", "AStationPawn::HandleExitInput"],
+        ["s", "Auth_ReleaseOperator", "Possess(ReturnPawn) if it still exists, otherwise UnPossess.", "AStationPawn::Auth_ReleaseOperator"],
+        ["s", "Station freed", "UnPossessed → bIsOccupied = false, owner cleared.", "AStationPawn::UnPossessed"],
+        ["c", "Back on foot", "Character PawnClientRestart → IMC_Character. HUD → prompt widget. Station's OnLocalControlChanged(false) hides the preview or stops the timer.", "AMortarSimCharacter::PawnClientRestart"],
+        ["s", "If the player disconnects", "PawnLeavingGame override releases the station first, then the engine destroys the character instead of the station.", "AMortarSimPlayerController::PawnLeavingGame"]
+      ] }
+  ];
+
+  const tabs = document.getElementById("flowTabs");
+  const swim = document.getElementById("swim");
+  const intro = document.getElementById("flowIntro");
+  const LANE_BADGES = { c: ["c"], s: ["s"], cs: ["c", "s"], o: ["a"], a: ["a"] };
+
+  function showFlow(id) {
+    const flow = FLOWS.find(f => f.id === id);
+    tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+    intro.textContent = flow.intro;
+    swim.replaceChildren();
+    [["c", "Owning client"], ["s", "Server"], ["a", "Other clients / everyone"]].forEach(([k, t]) => {
+      const h = el("div", "lanehead"); h.appendChild(el("span", "m " + k, t)); swim.appendChild(h);
+    });
+    flow.steps.forEach(([lane, title, text, fn], i) => {
+      const s = el("div", "step " + lane);
+      const lb = el("div", "lb");
+      LANE_BADGES[lane].forEach(k => lb.appendChild(el("span", "m " + k, k === "a" && lane === "o" ? "Other clients" : RUN_LABEL[k])));
+      if (lane === "cs") lb.insertBefore(el("span", "label", "→"), lb.lastChild);
+      const t = el("div", "t");
+      t.append(el("span", "num", String(i + 1).padStart(2, "0")), el("span", null, (lane === "cs" ? "Client → Server: " : "") + title));
+      s.append(lb, t, el("div", "x", text), el("div", "f", fn));
+      swim.appendChild(s);
+    });
+  }
+  FLOWS.forEach(f => {
+    const b = el("button", null, f.title);
+    b.type = "button"; b.dataset.id = f.id; b.setAttribute("role", "tab");
+    b.addEventListener("click", () => showFlow(f.id));
+    tabs.appendChild(b);
+  });
+  showFlow("enter");
+
+  // ---------------------------------------------------------------- Q&A index, chips, search
+  const qaIndex = document.getElementById("qaIndex");
+  const groups = Array.from(document.querySelectorAll(".qa-group"));
+  const indexLinks = [];
+  groups.forEach(g => {
+    const a = document.createElement("a");
+    a.href = "#" + g.id;
+    a.append(document.createTextNode(g.dataset.title.replace("&amp;", "&")));
+    const n = el("span", null, String(g.querySelectorAll(".qa").length));
+    a.appendChild(n);
+    qaIndex.appendChild(a);
+    indexLinks.push([g, n]);
+  });
+
+  document.querySelectorAll(".qa").forEach(q => {
+    const refs = (q.dataset.refs || "").split(" ").filter(Boolean);
+    if (!refs.length) return;
+    const box = el("div", "refs");
+    box.appendChild(el("span", "label", "Classes:"));
+    refs.forEach(r => {
+      if (!byId[r]) return;
+      const b = el("button", "chip", r);
+      b.type = "button";
+      b.title = "Show " + r + " in the class map";
+      b.addEventListener("click", () => select(r, true));
+      box.appendChild(b);
+    });
+    q.appendChild(box);
+  });
+
+  const search = document.getElementById("qaSearch");
+  const count = document.getElementById("qaCount");
+  const empty = document.getElementById("qaEmpty");
+  const allQ = Array.from(document.querySelectorAll(".qa"));
+  function applySearch() {
+    const term = search.value.trim().toLowerCase();
+    let shown = 0;
+    allQ.forEach(q => { const hit = !term || q.textContent.toLowerCase().includes(term); q.hidden = !hit; if (hit) shown++; });
+    groups.forEach(g => { g.hidden = !g.querySelector(".qa:not([hidden])"); });
+    indexLinks.forEach(([g, n]) => { n.textContent = String(g.querySelectorAll(".qa:not([hidden])").length); });
+    count.textContent = shown + " of " + allQ.length + " questions";
+    empty.hidden = shown !== 0;
+  }
+  function resetSearch() { if (search.value) { search.value = ""; applySearch(); } }
+  search.addEventListener("input", applySearch);
+  applySearch();
+
+  select("AMortarPawn", false);
+})();
+</script>
