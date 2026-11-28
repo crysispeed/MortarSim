@@ -3,7 +3,7 @@ Sets up the foliage types for hand-painting in Foliage Mode (run headless, edito
 
     UnrealEditor-Cmd.exe MortarSim.uproject -run=pythonscript -script="<full path>\\Tools\\setup_foliage_types.py" -unattended -NullRHI
 
-- Grass (Megascans, /Game/Art/Foliage/Grass): sparse, culled at 30-50 m, no shadows, no collision.
+- Grass (Megascans, /Game/Art/Foliage/Grass): sparse, culled at 80-120 m, no shadows, no collision.
 - Trees (/Game/Art/Foliage/Trees, any subfolder): one FT_ next to each static mesh found there (none yet),
   sparse with spacing, shadows on, collision on so shells and the observer's trace hit the trunks.
 Safe to re-run: it only overwrites the settings below and creates missing tree foliage types.
@@ -56,7 +56,9 @@ for asset_data in assets_in(GRASS_DIR, "FoliageType_InstancedStaticMesh"):
     grass.set_editor_property("scale_x", float_interval(0.8, 1.3))
     grass.set_editor_property("align_to_normal", True)               # follows the slope
     grass.set_editor_property("ground_slope_angle", float_interval(0.0, 40.0))
-    grass.set_editor_property("cull_distance", int32_interval(3000, 5000))   # fades out 30-50 m away
+    # Fades out 80-120 m away (tuned in the editor). Distant tufts are cheap billboard cards.
+    # Scalability scales this down further (View Distance quality), e.g. on Medium.
+    grass.set_editor_property("cull_distance", int32_interval(8000, 12000))
     grass.set_editor_property("cast_shadow", False)                  # grass shadows cost a lot and are barely visible
     set_collision(grass, "NoCollision")
     lib.save_loaded_asset(grass, False)
