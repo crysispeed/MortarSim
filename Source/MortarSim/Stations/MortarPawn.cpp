@@ -1,12 +1,24 @@
 #include "Stations/MortarPawn.h"
 
 #include "Camera/CameraComponent.h"
+#include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "MortarSimGameplayTags.h"
 #include "Net/UnrealNetwork.h"
 #include "Stations/TrajectoryPreviewComponent.h"
+#include "TimerManager.h"
+
+namespace
+{
+	/** Yaw or pitch changed: the barrel physically moved (a speed change alone does not make the gear sound). */
+	bool DidBarrelMove(const FMortarFireSolution& OldSolution, const FMortarFireSolution& NewSolution)
+	{
+		return !FMath::IsNearlyEqual(OldSolution.YawOffset, NewSolution.YawOffset)
+			|| !FMath::IsNearlyEqual(OldSolution.Pitch, NewSolution.Pitch);
+	}
+}
 
 AMortarPawn::AMortarPawn()
 {
@@ -43,6 +55,10 @@ AMortarPawn::AMortarPawn()
 
 	TrajectoryPreview = CreateDefaultSubobject<UTrajectoryPreviewComponent>(TEXT("TrajectoryPreview"));
 	TrajectoryPreview->SetupAttachment(SceneRoot);
+
+	AimSound = CreateDefaultSubobject<UAudioComponent>(TEXT("AimSound"));
+	AimSound->SetupAttachment(PitchPivot);
+	AimSound->bAutoActivate = false;
 }
 
 void AMortarPawn::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -157,7 +173,13 @@ void AMortarPawn::ServerFire_Implementation(const FMortarFireSolution& FinalSolu
 
 void AMortarPawn::ApplyFireSolution(const FMortarFireSolution& NewSolution)
 {
+	const FMortarFireSolution OldSolution = FireSolution;
 	FireSolution = ClampFireSolution(NewSolution);
+
+	if (DidBarrelMove(OldSolution, FireSolution))
+	{
+		PlayAimSound();
+	}
 	UpdateAimVisuals();
 	UpdateTrajectoryPreview();
 	OnFireSolutionChanged.Broadcast(FireSolution);
@@ -174,8 +196,13 @@ FMortarFireSolution AMortarPawn::ClampFireSolution(const FMortarFireSolution& So
 	return ClampedSolution;
 }
 
-void AMortarPawn::OnRep_FireSolution()
+void AMortarPawn::OnRep_FireSolution(const FMortarFireSolution& OldSolution)
 {
+	if (DidBarrelMove(OldSolution, FireSolution))
+	{
+		PlayAimSound();
+	}
+
 	// Other players: turn the barrel to the operator's aim.
 	UpdateAimVisuals();
 	OnFireSolutionChanged.Broadcast(FireSolution);
@@ -206,4 +233,29 @@ FVector AMortarPawn::GetLaunchVelocity() const
 	// MuzzlePoint sits on PitchPivot (pitch) which sits on YawPivot (yaw),
 	// so its forward vector already points along the barrel.
 	return MuzzlePoint->GetForwardVector() * FireSolution.LaunchSpeed;
+}
+
+void AMortarPawn::PlayAimSound()
+{
+	if (GetNetMode() == NM_DedicatedServer || !AimSound->Sound)
+	{
+		return;
+	}
+
+	if (AimSound->IsPlaying())
+	{
+		AimSound->AdjustVolume(AimSoundFadeTime, 1.0f);   // also cancels a fade-out that already started
+	}
+	else
+	{
+		AimSound->FadeIn(AimSoundFadeTime);
+	}
+
+	// Restarted on every move, so it only fires once the barrel has been still for AimSoundStopDelay.
+	GetWorldTimerManager().SetTimer(AimSoundStopTimer, this, &AMortarPawn::StopAimSound, AimSoundStopDelay, /*bLoop*/ false);
+}
+
+void AMortarPawn::StopAimSound()
+{
+	AimSound->FadeOut(AimSoundFadeTime, 0.0f);
 }

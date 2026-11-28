@@ -96,3 +96,8 @@ The script only builds a Widget Blueprint whose tree is empty, so re-running it 
 | `Characters/`, `FirstPerson/`, `Input/`, `LevelPrototyping/` | First Person template (unused parts removed) |
 | `Maps/` | `OpenWorldMap` |
 
+## Ambient sound (placed by hand)
+
+In `OpenWorldMap`: Place Actors -> Audio -> **Ambient Sound**, anywhere. Details: **Sound** = `SW_Ambient`, leave
+**Attenuation** empty (2D), untick **Is Spatially Loaded** (World Partition: always loaded). Save the map.
+

@@ -18,4 +18,6 @@ namespace MortarSimGameplayTags
 
 	// Gameplay Cue tags: cosmetic events the server's abilities trigger on every machine (GC_ assets in /Game/MortarSim/Cues).
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_Mortar_Fire);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_Mortar_Impact);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_Observer_MarkTarget);
 }

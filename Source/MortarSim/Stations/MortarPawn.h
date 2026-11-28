@@ -4,6 +4,7 @@
 #include "Stations/StationPawn.h"
 #include "MortarPawn.generated.h"
 
+class UAudioComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
 class UTrajectoryPreviewComponent;
@@ -111,6 +112,20 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UTrajectoryPreviewComponent> TrajectoryPreview;
 
+	/**
+	 * Gear sound while the barrel turns or tilts. Set a looping sound and its attenuation in the Blueprint.
+	 * It plays on every machine: from local input for the operator, from replicated aim for everyone else.
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UAudioComponent> AimSound;
+
+	/** The gear sound fades out when no aim change arrived for this long (s). Covers the gaps between network updates. */
+	UPROPERTY(EditDefaultsOnly, Category = "Sound", meta = (ClampMin = "0.05"))
+	float AimSoundStopDelay = 0.25f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Sound", meta = (ClampMin = "0.0"))
+	float AimSoundFadeTime = 0.15f;
+
 	// Input -----------------------------------------------------------------
 
 	/** Axis1D: Right arrow = +1, Left arrow = -1 (Negate modifier). */
@@ -168,8 +183,15 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServerFire(const FMortarFireSolution& FinalSolution);
 
+	/** Keeps the gear sound running while the barrel moves; it stops by itself AimSoundStopDelay after the last move. */
+	void PlayAimSound();
+	void StopAimSound();
+
+	/** Old value from the engine: lets other players hear the gear sound only when the barrel actually moved. */
 	UFUNCTION()
-	void OnRep_FireSolution();
+	void OnRep_FireSolution(const FMortarFireSolution& OldSolution);
+
+	FTimerHandle AimSoundStopTimer;
 
 	/** SkipOwner: the controlling player already has the newest value locally. */
 	UPROPERTY(ReplicatedUsing = OnRep_FireSolution)

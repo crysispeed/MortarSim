@@ -1,5 +1,6 @@
 #include "Abilities/MarkTargetAbility.h"
 
+#include "AbilitySystemComponent.h"
 #include "Core/MortarSimGameState.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
@@ -37,6 +38,11 @@ void UMarkTargetAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 	else if (Observer->TraceView(Hit))
 	{
 		GameState->Auth_SetMarkedTarget(Hit.ImpactPoint, Hit.Distance);
+
+		// "Target marked" sound for both players (GC_Observer_MarkTarget plays it in 2D).
+		FGameplayCueParameters CueParameters;
+		CueParameters.Location = Hit.ImpactPoint;
+		GetAbilitySystemComponentFromActorInfo()->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Observer_MarkTarget, CueParameters);
 		UE_LOG(LogMortarSim, Log, TEXT("Target marked at %s, %.0f m from the observer (hit %s)."),
 			*Hit.ImpactPoint.ToString(), Hit.Distance / 100.0f, *GetNameSafe(Hit.GetActor()));
 	}

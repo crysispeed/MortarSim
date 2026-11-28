@@ -53,6 +53,12 @@ keeps on every screen.
   simulate the same parabola. The server announces the impact point with one Reliable multicast, so every player
   sees the impact at the same place.
 
+**Effects and sound.** Ability events are Gameplay Cues (`/Game/MortarSim/Cues`): `GC_Mortar_Fire` (muzzle flashes,
+shock wave, cannon shot), `GC_Mortar_Impact` (explosion, one of two explosion sounds), `GC_Observer_MarkTarget`
+("target marked", 2D for both players). The barrel's gear sound is a looping component on the mortar, driven by the
+replicated aim. The ambient loop is an `AmbientSound` actor in the level (2D, not replicated: every machine plays its
+own copy, a dedicated server has no audio). Shot and explosions stay audible to 800 m.
+
 **GAS usage.** Each station owns its Ability System Component, because the abilities belong to the weapon, not the player.
 Two abilities, two cooldown effects, four native tags (`MortarSimGameplayTags`).
 
@@ -75,3 +81,10 @@ Run it once as **Play As Listen Server** and once as **Play As Client**.
 7. Optional stress test: `Net PktLag=150`, `Net PktLoss=5`, `showdebug abilitysystem`, `stat net`.
 
 Editor setup from scratch: see `SETUP_CHECKLIST.md`.
+
+## Credits
+
+- Ambient sound (`/Game/Art/Audio/SW_Ambient`): "WINDDsgn_The Wind In The Steppe Or Prairie.With Gusts And Whistles.Artificial 1_EM"
+  by newlocknew, https://freesound.org/s/773905/, licensed under
+  [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Used in-game as a looping ambience;
+  the raw file is not redistributed.

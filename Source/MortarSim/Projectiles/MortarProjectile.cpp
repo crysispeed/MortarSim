@@ -1,9 +1,11 @@
 #include "Projectiles/MortarProjectile.h"
 
+#include "AbilitySystemComponent.h"
+#include "AbilitySystemGlobals.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "DrawDebugHelpers.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "MortarSimGameplayTags.h"
 
 AMortarProjectile::AMortarProjectile()
 {
@@ -78,6 +80,18 @@ void AMortarProjectile::HandleHit(UPrimitiveComponent* HitComponent, AActor* Oth
 
 	MulticastImpact(Hit.ImpactPoint);
 
+	// Explosion + sound for everyone: a Gameplay Cue on the mortar that fired us (the shell has no ASC of its own).
+	// GAS replicates it through the mortar's ASC; GC_Mortar_Impact does the visuals and the sound.
+	if (UAbilitySystemComponent* MortarAbilitySystem = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetInstigator()))
+	{
+		FGameplayCueParameters CueParameters;
+		CueParameters.Location = Hit.ImpactPoint;
+		CueParameters.Normal = Hit.ImpactNormal;
+		CueParameters.Instigator = GetInstigator();
+		CueParameters.EffectCauser = this;
+		MortarAbilitySystem->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Mortar_Impact, CueParameters);
+	}
+
 	// Keep the actor alive a bit so the multicast arrives before the actor is destroyed on clients.
 	SetLifeSpan(ImpactLingerTime);
 }
@@ -89,15 +103,6 @@ void AMortarProjectile::MulticastImpact_Implementation(FVector_NetQuantize Impac
 	SetActorLocation(ImpactLocation);
 	SetActorEnableCollision(false);
 	ProjectileMesh->SetVisibility(false);
-
-	[[maybe_unused]] const bool bPlayedEffect = OneShotEffect::Play(this, ImpactEffect, ImpactLocation, FRotator::ZeroRotator);
-
-#if ENABLE_DRAW_DEBUG
-	if (!bPlayedEffect && GetNetMode() != NM_DedicatedServer)
-	{
-		DrawDebugSphere(GetWorld(), ImpactLocation, ImpactDebugRadius, 16, FColor::Orange, false, ImpactLingerTime);
-	}
-#endif
 
 	ReceiveImpact(ImpactLocation);
 }

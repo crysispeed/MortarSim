@@ -1,6 +1,6 @@
 """
 Keeps only the effects we use from the VFX packs, moves them into /Game/Art/VFX, deletes the rest, and sets them
-on the fire Gameplay Cue (GC_Mortar_Fire: muzzle flashes, shock wave) and the shell (impact effect) (run headless, editor closed):
+on the fire Gameplay Cue (GC_Mortar_Fire: muzzle flashes, shock wave) (run headless, editor closed):
 
     UnrealEditor-Cmd.exe MortarSim.uproject -run=pythonscript -script="<full path>\\Tools\\organize_vfx.py" -unattended -NullRHI
 
@@ -22,7 +22,6 @@ KEEP = [
     ("/Game/Fire_EXP_Vol01_Free", [EXPLOSION], "/Game/Art/VFX/Explosion"),
     ("/Game/NW_MuzzleFX", [MUZZLE_FLASH_A, MUZZLE_FLASH_B, SONIC_BOOM], "/Game/Art/VFX/MuzzleFlash"),
 ]
-PROJECTILE = "/Game/MortarSim/Blueprints/BP_MortarProjectile"
 FIRE_CUE = "/Game/MortarSim/Cues/GC_Mortar_Fire"
 
 
@@ -112,11 +111,6 @@ def make_effect(system_path, scale=1.0, size_parameters=(), duration=1.0, forwar
     return effect
 
 
-projectile = lib.load_asset(PROJECTILE)
-projectile_defaults = unreal.get_default_object(projectile.generated_class())
-projectile_defaults.set_editor_property("impact_effect", make_effect(EXPLOSION, scale=5.0, size_parameters=["EXP_Size", "Glow_Size"]))
-lib.save_loaded_asset(projectile, False)
-
 # GC_Mortar_Fire: the fire ability executes GameplayCue.Mortar.Fire at the muzzle; this cue plays the effects.
 if not lib.does_asset_exist(FIRE_CUE):
     factory = unreal.BlueprintFactory()
@@ -137,7 +131,8 @@ unreal.BlueprintEditorLibrary.compile_blueprint(fire_cue)
 lib.save_loaded_asset(fire_cue, False)
 log("cue tag = {}".format(cue_defaults.get_editor_property("gameplay_cue_tag")))
 
-for effect in list(cue_defaults.get_editor_property("effects")) + [projectile_defaults.get_editor_property("impact_effect")]:
+# The explosion (impact) is set on GC_Mortar_Impact by Tools/setup_audio.py.
+for effect in cue_defaults.get_editor_property("effects"):
     log("{} scale={} sizes={} duration={} offset={}".format(effect.get_editor_property("system").get_path_name(),
         effect.get_editor_property("scale"), list(effect.get_editor_property("size_parameters")),
         effect.get_editor_property("duration"), effect.get_editor_property("forward_offset")))

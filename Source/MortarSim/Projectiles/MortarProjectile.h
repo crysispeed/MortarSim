@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Effects/OneShotEffect.h"
 #include "Engine/NetSerialization.h"
 #include "GameFramework/Actor.h"
 #include "MortarProjectile.generated.h"
@@ -32,7 +31,7 @@ protected:
 	/** Called on clients when the replicated movement (location + velocity) arrives. */
 	virtual void PostNetReceiveVelocity(const FVector& NewVelocity) override;
 
-	/** Hook for extra Blueprint effects (e.g. sound). Runs on every machine, after the impact effect. */
+	/** Blueprint hook at the moment of impact. Runs on every machine. (The explosion and its sound are GC_Mortar_Impact.) */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Projectile", meta = (DisplayName = "On Impact"))
 	void ReceiveImpact(const FVector& ImpactLocation);
 
@@ -49,13 +48,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Projectile")
 	float ImpactLingerTime = 3.0f;
 
-	/** Explosion, played at the server's impact point on every machine with a screen. */
-	UPROPERTY(EditDefaultsOnly, Category = "Effects")
-	FOneShotEffect ImpactEffect;
-
-	/** Radius of the debug sphere drawn at the impact point when ImpactEffect has no system (development builds only). */
-	UPROPERTY(EditDefaultsOnly, Category = "Effects")
-	float ImpactDebugRadius = 200.0f;
 
 private:
 	UFUNCTION()
