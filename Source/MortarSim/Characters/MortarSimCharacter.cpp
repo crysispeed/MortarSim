@@ -8,6 +8,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "InputActionValue.h"
 #include "Interaction/InteractionComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 AMortarSimCharacter::AMortarSimCharacter()
 {
@@ -70,6 +72,32 @@ void AMortarSimCharacter::UnPossessed()
 	// Movement mode None replicates, so every machine leaves it exactly where the station parked it.
 	// Coming back, ACharacter::Restart (run on every possession) restores the default movement mode.
 	GetCharacterMovement()->DisableMovement();
+}
+
+void AMortarSimCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+
+	PlayFootstep(LandingVolume);
+}
+
+void AMortarSimCharacter::PlayFootstep(float Volume) const
+{
+	if (FootstepSounds.IsEmpty() || GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+
+	USoundBase* Sound = FootstepSounds[FMath::RandRange(0, FootstepSounds.Num() - 1)];
+	if (!Sound)
+	{
+		return;
+	}
+
+	// At the feet (bottom of the capsule), with a little random pitch so repeated steps don't sound identical.
+	const FVector FeetLocation = GetActorLocation() - FVector(0.0f, 0.0f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+	const float Pitch = FMath::FRandRange(0.95f, 1.05f);
+	UGameplayStatics::PlaySoundAtLocation(this, Sound, FeetLocation, FRotator::ZeroRotator, Volume, Pitch, /*StartTime*/ 0.0f, FootstepAttenuation);
 }
 
 void AMortarSimCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

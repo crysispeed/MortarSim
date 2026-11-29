@@ -9,11 +9,13 @@ class UInputAction;
 class UInputMappingContext;
 class UInteractionComponent;
 class USkeletalMeshComponent;
+class USoundAttenuation;
+class USoundBase;
 struct FInputActionValue;
 
 /**
  * The default on-foot character every player spawns with.
- * Same first-person setup as the UE 5.7 First Person template, plus the F-key interaction.
+ * Same first-person setup as the UE 5.7 First Person template, plus the F-key interaction and footsteps.
  */
 UCLASS(Abstract)
 class MORTARSIM_API AMortarSimCharacter : public ACharacter
@@ -22,6 +24,12 @@ class MORTARSIM_API AMortarSimCharacter : public ACharacter
 
 public:
 	AMortarSimCharacter();
+
+	/**
+	 * Plays one footstep at the feet. Called by UAnimNotify_Footstep, placed where the walk / jog animations put
+	 * a foot down, and by Landed. Runs on every machine that animates this character; a dedicated server skips it.
+	 */
+	void PlayFootstep(float Volume = 1.0f) const;
 
 protected:
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -34,6 +42,9 @@ protected:
 
 	/** Server: the player leaves this body (to operate a station). It must stand still where it was parked. */
 	virtual void UnPossessed() override;
+
+	/** Every machine: the character touched the ground after a jump or a fall. */
+	virtual void Landed(const FHitResult& Hit) override;
 
 	// Components ------------------------------------------------------------
 
@@ -63,6 +74,20 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> InteractAction;
+
+	// Footsteps -------------------------------------------------------------
+
+	/** One plays per step, picked at random. Empty = no footsteps. */
+	UPROPERTY(EditDefaultsOnly, Category = "Footsteps")
+	TArray<TObjectPtr<USoundBase>> FootstepSounds;
+
+	/** How far steps are heard. Empty = the sound asset's own attenuation. */
+	UPROPERTY(EditDefaultsOnly, Category = "Footsteps")
+	TObjectPtr<USoundAttenuation> FootstepAttenuation;
+
+	/** The landing after a jump is louder than a walking step. */
+	UPROPERTY(EditDefaultsOnly, Category = "Footsteps", meta = (ClampMin = "0.0"))
+	float LandingVolume = 1.5f;
 
 private:
 	void HandleMoveInput(const FInputActionValue& Value);
