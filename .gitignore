@@ -86,3 +86,5 @@ DESCRIPTION_FAB.md
 # OS
 Thumbs.db
 .DS_Store
+# Private interview notes, kept local only
+Docs/MortarSim_Architecture.html
