@@ -26,12 +26,35 @@ void AMortarSimHUD::BeginPlay()
 	{
 		constexpr int32 TargetIndicatorZOrder = 10;
 		TargetIndicatorWidget = CreateWidget<UTargetIndicatorUI>(PlayerController, TargetIndicatorClass);
-		TargetIndicatorWidget->AddToViewport(TargetIndicatorZOrder);
+		if (TargetIndicatorWidget)
+		{
+			TargetIndicatorWidget->AddToViewport(TargetIndicatorZOrder);
+		}
 	}
 	else
 	{
 		UE_LOG(LogMortarSim, Warning, TEXT("%s: TargetIndicatorClass is not set, the on-screen target marker will not show."), *GetName());
 	}
+}
+
+void AMortarSimHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (APlayerController* PlayerController = GetOwningPlayerController())
+	{
+		PlayerController->OnPossessedPawnChanged.RemoveDynamic(this, &AMortarSimHUD::HandlePossessedPawnChanged);
+	}
+	if (IsValid(ActiveWidget))
+	{
+		ActiveWidget->RemoveFromParent();
+		ActiveWidget = nullptr;
+	}
+	if (IsValid(TargetIndicatorWidget))
+	{
+		TargetIndicatorWidget->RemoveFromParent();
+		TargetIndicatorWidget = nullptr;
+	}
+
+	Super::EndPlay(EndPlayReason);
 }
 
 void AMortarSimHUD::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)
@@ -57,7 +80,10 @@ void AMortarSimHUD::ShowWidgetForPawn(APawn* Pawn)
 	if (Config->WidgetClass)
 	{
 		ActiveWidget = CreateWidget<UUserWidget>(GetOwningPlayerController(), Config->WidgetClass);
-		ActiveWidget->AddToViewport();
+		if (ActiveWidget)
+		{
+			ActiveWidget->AddToViewport();
+		}
 	}
 
 	ApplyInputMode(Config->bShowMouseCursor);

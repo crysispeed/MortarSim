@@ -61,14 +61,6 @@ void AMortarSimCharacter::NotifyControllerChanged()
 	FirstPersonMesh->SetVisibility(IsLocallyControlled());
 }
 
-void AMortarSimCharacter::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-
-	// Walking, or falling if there is no floor under us.
-	GetCharacterMovement()->SetDefaultMovementMode();
-}
-
 void AMortarSimCharacter::UnPossessed()
 {
 	Super::UnPossessed();
@@ -76,6 +68,7 @@ void AMortarSimCharacter::UnPossessed()
 	// Without a controller the server stops simulating this character, but the other machines keep
 	// predicting it (gravity, walking to the floor) and would show it on the ground below the operator point.
 	// Movement mode None replicates, so every machine leaves it exactly where the station parked it.
+	// Coming back, ACharacter::Restart (run on every possession) restores the default movement mode.
 	GetCharacterMovement()->DisableMovement();
 }
 

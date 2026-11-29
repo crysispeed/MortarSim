@@ -1,10 +1,9 @@
 #include "Projectiles/MortarProjectile.h"
 
-#include "AbilitySystemComponent.h"
-#include "AbilitySystemGlobals.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "GameplayCueManager.h"
 #include "MortarSimGameplayTags.h"
 
 AMortarProjectile::AMortarProjectile()
@@ -21,7 +20,7 @@ AMortarProjectile::AMortarProjectile()
 	InitialLifeSpan = 30.0f;
 
 	CollisionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("CollisionSphere"));
-	CollisionSphere->InitSphereRadius(10.0f);
+	CollisionSphere->InitSphereRadius(10.0f);   // keep equal to UTrajectoryPreviewComponent::ProjectileRadius
 	CollisionSphere->SetCollisionProfileName(TEXT("Projectile"));
 	RootComponent = CollisionSphere;
 
@@ -78,31 +77,28 @@ void AMortarProjectile::HandleHit(UPrimitiveComponent* HitComponent, AActor* Oth
 	}
 	bHasImpacted = true;
 
-	MulticastImpact(Hit.ImpactPoint);
-
-	// Explosion + sound for everyone: a Gameplay Cue on the mortar that fired us (the shell has no ASC of its own).
-	// GAS replicates it through the mortar's ASC; GC_Mortar_Impact does the visuals and the sound.
-	if (UAbilitySystemComponent* MortarAbilitySystem = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetInstigator()))
-	{
-		FGameplayCueParameters CueParameters;
-		CueParameters.Location = Hit.ImpactPoint;
-		CueParameters.Normal = Hit.ImpactNormal;
-		CueParameters.Instigator = GetInstigator();
-		CueParameters.EffectCauser = this;
-		MortarAbilitySystem->ExecuteGameplayCue(MortarSimGameplayTags::GameplayCue_Mortar_Impact, CueParameters);
-	}
+	MulticastImpact(Hit.ImpactPoint, Hit.ImpactNormal);
 
 	// Keep the actor alive a bit so the multicast arrives before the actor is destroyed on clients.
 	SetLifeSpan(ImpactLingerTime);
 }
 
-void AMortarProjectile::MulticastImpact_Implementation(FVector_NetQuantize ImpactLocation)
+void AMortarProjectile::MulticastImpact_Implementation(FVector_NetQuantize ImpactLocation, FVector_NetQuantizeNormal ImpactNormal)
 {
 	// Everyone snaps to the server's impact point, so all players see the impact at the same spot.
 	ProjectileMovement->StopMovementImmediately();
 	SetActorLocation(ImpactLocation);
 	SetActorEnableCollision(false);
 	ProjectileMesh->SetVisibility(false);
+
+	// Explosion + sound (GC_Mortar_Impact), played locally: this multicast is already reliable and reaches every
+	// machine, so the cue needs no replication of its own (a replicated GAS cue is unreliable and could be lost).
+	FGameplayCueParameters CueParameters;
+	CueParameters.Location = ImpactLocation;
+	CueParameters.Normal = ImpactNormal;
+	CueParameters.Instigator = GetInstigator();
+	CueParameters.EffectCauser = this;
+	UGameplayCueManager::ExecuteGameplayCue_NonReplicated(this, MortarSimGameplayTags::GameplayCue_Mortar_Impact, CueParameters);
 
 	ReceiveImpact(ImpactLocation);
 }

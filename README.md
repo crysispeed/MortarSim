@@ -34,7 +34,7 @@ Source/MortarSim
 ```
 
 **Possession.** The character's `InteractionComponent` finds stations by overlap and sends one Reliable Server RPC on F.
-The server checks distance and occupancy, parks the character next to the station (visible to the other player)
+The server checks distance and occupancy, parks the character at the station, attached so it turns with it (visible to the other player)
 and calls `Possess`. F inside a station re-possesses the character.
 
 **Each pawn brings its own controls and UI.** On possession the pawn asks the PlayerController to swap to its Input
@@ -44,15 +44,15 @@ keeps on every screen.
 
 **Network model (both stations).**
 - Aiming (mortar yaw/pitch/speed, observer view) is applied locally right away and streamed to the server with an
-  **Unreliable** RPC. It is replicated to the other player with `COND_SkipOwner`, so they see the barrel or the observer camera turn.
+  **Unreliable** RPC (the final value of each change is sent **Reliable**). It is replicated to the other player with `COND_SkipOwner`, so they see the barrel or the observer camera turn.
 - Actions (fire, mark) send the **final** values with a **Reliable** RPC. The server clamps them and activates a
   **server-only Gameplay Ability** by tag. The ability's cooldown is a Gameplay Effect.
 - The marked target lives in the **GameState** (one replicated struct, data only). The Mortar UI, the Observer UI,
   the on-screen target marker and the `TargetMarker` beam all listen to its change delegate. The beam is placed in
   the level and is not replicated: every machine moves its own copy.
 - The projectile is spawned by the server and replicated with movement. Clients take the replicated velocity, so they
-  simulate the same parabola. The server announces the impact point with one Reliable multicast, so every player
-  sees the impact at the same place.
+  simulate the same parabola. The server announces the impact point with one Reliable multicast; every machine snaps
+  the shell there and plays the impact cue (explosion + sound) locally, so every player sees the same impact.
 
 **Effects and sound.** Ability events are Gameplay Cues (`/Game/MortarSim/Cues`): `GC_Mortar_Fire` (muzzle flashes,
 shock wave, cannon shot), `GC_Mortar_Impact` (explosion, one of two explosion sounds), `GC_Observer_MarkTarget`
@@ -61,7 +61,7 @@ replicated aim. The ambient loop is an `AmbientSound` actor in the level (2D, no
 own copy, a dedicated server has no audio). Shot and explosions stay audible to 800 m.
 
 **GAS usage.** Each station owns its Ability System Component, because the abilities belong to the weapon, not the player.
-Two abilities, two cooldown effects, four native tags (`MortarSimGameplayTags`).
+Two abilities, two cooldown effects, seven native tags (`MortarSimGameplayTags`: abilities, cooldowns, Gameplay Cues).
 
 **Performance notes.**
 - No actor ticks. Updates come from timers, overlaps and delegates. The only per-frame code is the target indicator

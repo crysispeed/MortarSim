@@ -1,6 +1,7 @@
 #include "Stations/TrajectoryPreviewComponent.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "MortarSim.h"
 
 UTrajectoryPreviewComponent::UTrajectoryPreviewComponent()
 {
@@ -15,8 +16,11 @@ UTrajectoryPreviewComponent::UTrajectoryPreviewComponent()
 
 void UTrajectoryPreviewComponent::ShowPath(const FVector& StartLocation, const FVector& LaunchVelocity, AActor* IgnoredActor)
 {
-	// Same gravity as the projectile (world gravity, ProjectileGravityScale = 1).
-	FPredictProjectilePathParams PathParams(0.0f, StartLocation, LaunchVelocity, MaxSimulationTime, ECC_Visibility, IgnoredActor);
+	// Same as the real shell: world gravity (ProjectileGravityScale = 1), the same radius, and the same collision
+	// (the Projectile channel), so the path ends exactly where the shell would hit: ground, props or a player.
+	// IgnoredActor = the mortar, which the shell ignores too.
+	FPredictProjectilePathParams PathParams(ProjectileRadius, StartLocation, LaunchVelocity, MaxSimulationTime,
+		MortarSimCollision::Projectile, IgnoredActor);
 	PathParams.bTraceWithCollision = true;
 	PathParams.SimFrequency = 1.0f / SecondsBetweenPoints;
 

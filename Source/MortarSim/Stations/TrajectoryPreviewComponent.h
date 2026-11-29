@@ -32,6 +32,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Trajectory")
 	float MaxSimulationTime = 30.0f;
 
+	/** Radius of the simulated shell (cm). Keep it equal to the projectile's CollisionSphere radius. */
+	UPROPERTY(EditDefaultsOnly, Category = "Trajectory", meta = (ClampMin = "0.0"))
+	float ProjectileRadius = 10.0f;
+
 	/** Scale of each dot mesh. */
 	UPROPERTY(EditDefaultsOnly, Category = "Trajectory")
 	float PointScale = 0.3f;

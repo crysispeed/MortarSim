@@ -69,7 +69,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USphereComponent> InteractionSphere;
 
-	/** Where the character is moved while operating, so the other player sees who is using the station. */
+	/** Where the character is parked (attached) while operating, so the other player sees who is using the station. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<USceneComponent> OperatorPoint;
 

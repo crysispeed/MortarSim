@@ -6,7 +6,7 @@
 
 /**
  * Marks the point the Forward Observer is looking at as the shared target. Runs on the server only.
- * Flow: CommitAbility (cooldown) -> trace from the observer's view -> write into the GameState
+ * Flow: trace from the observer's view (no hit = no cooldown) -> CommitAbility (cooldown) -> write into the GameState
  *       -> "target marked" cue (GC_Observer_MarkTarget) -> EndAbility.
  * Blueprint child GA_MarkTarget sets CooldownGameplayEffectClass.
  */

@@ -42,6 +42,7 @@ void UMortarUI::NativeConstruct()
 
 	LaunchSpeedSpinBox->OnValueCommitted.AddDynamic(this, &UMortarUI::HandleSpeedCommitted);
 	PitchSlider->OnValueChanged.AddDynamic(this, &UMortarUI::HandlePitchChanged);
+	PitchSlider->OnMouseCaptureEnd.AddDynamic(this, &UMortarUI::HandlePitchCommitted);
 	FireButton->OnClicked.AddDynamic(this, &UMortarUI::HandleFireClicked);
 }
 
@@ -65,6 +66,7 @@ void UMortarUI::HandleSpeedCommitted(float NewSpeedInMetersPerSecond, ETextCommi
 	if (AMortarPawn* Mortar = MortarPawn.Get())
 	{
 		Mortar->SetLaunchSpeed(NewSpeedInMetersPerSecond * CentimetersPerMeter);
+		Mortar->CommitFireSolution();
 	}
 
 	// Give the keyboard back to the game, so Space fires instead of typing into the box.
@@ -76,6 +78,14 @@ void UMortarUI::HandlePitchChanged(float NewPitch)
 	if (AMortarPawn* Mortar = MortarPawn.Get())
 	{
 		Mortar->SetLaunchPitch(NewPitch);
+	}
+}
+
+void UMortarUI::HandlePitchCommitted()
+{
+	if (AMortarPawn* Mortar = MortarPawn.Get())
+	{
+		Mortar->CommitFireSolution();
 	}
 }
 

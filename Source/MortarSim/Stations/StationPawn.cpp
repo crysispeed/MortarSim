@@ -104,16 +104,21 @@ void AStationPawn::Interact(APawn* InteractingPawn)
 
 	ReturnPawn = InteractingPawn;
 
-	// Park the character next to the station. Its movement is replicated, so the other player sees it there.
-	InteractingPawn->SetActorLocationAndRotation(OperatorPoint->GetComponentLocation(), OperatorPoint->GetComponentRotation(),
-		false, nullptr, ETeleportType::TeleportPhysics);
-
 	// Possess() un-possesses the character automatically and switches the camera to this pawn.
 	OperatorController->Possess(this);
+
+	// Park the body at the operator point and attach it there, so it turns with the station (the mortar's yaw).
+	// Attachment replicates, so the other player sees the operator standing at the station.
+	InteractingPawn->AttachToComponent(OperatorPoint, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 
 	// Un-possessing cleared the character's owner. Keep it owned by the same player, so its body mesh
 	// (OwnerNoSee) stays hidden from that player's first-person station camera but visible to everyone else.
 	InteractingPawn->SetOwner(OperatorController);
+
+	// Un-possessing does not end the player's "autonomous" role on their own copy, and an autonomous proxy never
+	// receives replicated movement or attachment. Make it a simulated proxy for its owner too, so the owner's copy
+	// is parked like everyone else's. PossessedBy() makes it autonomous again when the player comes back.
+	InteractingPawn->SetAutonomousProxy(false);
 }
 
 FText AStationPawn::GetInteractionPrompt() const
@@ -143,6 +148,9 @@ void AStationPawn::UnPossessed()
 	{
 		Auth_SetOccupied(false);
 	}
+
+	// The ASC caches the controller: clear it, so nothing later mistakes the station for still being controlled.
+	AbilitySystemComponent->RefreshAbilityActorInfo();
 }
 
 void AStationPawn::Auth_SetOccupied(bool bNewIsOccupied)
@@ -212,6 +220,8 @@ void AStationPawn::Auth_ReleaseOperator()
 
 	if (IsValid(PawnToReturnTo))
 	{
+		// Unpark: free the body where it stands (it was attached to OperatorPoint), then take control of it again.
+		PawnToReturnTo->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 		CurrentController->Possess(PawnToReturnTo);
 	}
 	else

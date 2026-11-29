@@ -21,6 +21,14 @@ UMortarFireAbility::UMortarFireAbility()
 void UMortarFireAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
+	// Check what we need first, so a misconfigured ability does not start the cooldown for nothing.
+	AMortarPawn* Mortar = Cast<AMortarPawn>(GetAvatarActorFromActorInfo());
+	if (!IsValid(Mortar) || !ProjectileClass)
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, /*bReplicateEndAbility*/ true, /*bWasCancelled*/ true);
+		return;
+	}
+
 	// CommitAbility applies the cooldown GE. It returns false while still on cooldown: end as cancelled and stop.
 	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{
@@ -29,8 +37,7 @@ void UMortarFireAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle
 	}
 
 	// The cue only plays if the shot really happened (cooldown passed above, shell spawned).
-	AMortarPawn* Mortar = Cast<AMortarPawn>(GetAvatarActorFromActorInfo());
-	if (IsValid(Mortar) && ProjectileClass && SpawnProjectile(*Mortar))
+	if (SpawnProjectile(*Mortar))
 	{
 		ExecuteFireCue(*Mortar);
 	}

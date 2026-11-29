@@ -58,6 +58,10 @@ private:
 	UFUNCTION()
 	void HandlePitchChanged(float NewPitch);
 
+	/** The slider was let go: the pitch change is finished. */
+	UFUNCTION()
+	void HandlePitchCommitted();
+
 	UFUNCTION()
 	void HandleFireClicked();
 

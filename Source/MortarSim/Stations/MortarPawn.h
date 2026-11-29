@@ -39,7 +39,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFireSolutionChangedSignature, con
  *
  * Network model:
  *  - Aim changes are applied locally at once, then streamed to the server with an Unreliable RPC
- *    (cosmetic: lets the other player see the barrel turn).
+ *    (lets the other player see the barrel turn). When a change is finished, the final value goes Reliable.
  *  - Firing sends the final solution with a Reliable RPC. The server clamps it and runs the ability.
  */
 UCLASS(Abstract)
@@ -63,6 +63,14 @@ public:
 	/** Owning client: ask the server to fire with the current solution. Used by Space and the Fire button. */
 	UFUNCTION(BlueprintCallable, Category = "Mortar")
 	void RequestFire();
+
+	/**
+	 * Owning client: an aim change is finished (arrow key released, slider let go, speed typed in).
+	 * Sends the final value reliably, so a lost last packet of the unreliable aim stream cannot leave
+	 * the server and the other player with an older aim.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Mortar")
+	void CommitFireSolution();
 
 	/** Shared by the preview and the fire ability, so the preview always matches the real shot. */
 	FVector GetMuzzleLocation() const;
@@ -161,6 +169,7 @@ protected:
 
 private:
 	void HandleRotateInput(const FInputActionValue& Value);
+	void HandleRotateCompleted();
 	void HandleFireInput();
 
 	/** Owning client: apply a change right away, then tell the server (cosmetic stream). */
@@ -178,6 +187,10 @@ private:
 	/** Unreliable: sent many times per second while aiming, losing one does not matter. */
 	UFUNCTION(Server, Unreliable)
 	void ServerUpdateFireSolution(const FMortarFireSolution& NewSolution);
+
+	/** Reliable: the final value of an aim change (see CommitFireSolution). Sent once per change, not per frame. */
+	UFUNCTION(Server, Reliable)
+	void ServerCommitFireSolution(const FMortarFireSolution& FinalSolution);
 
 	/** Reliable: a shot must never be lost. Carries the final solution so the server fires exactly what the player saw. */
 	UFUNCTION(Server, Reliable)

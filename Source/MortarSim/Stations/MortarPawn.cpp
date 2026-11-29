@@ -84,6 +84,7 @@ void AMortarPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		EnhancedInput->BindAction(RotateAction, ETriggerEvent::Triggered, this, &AMortarPawn::HandleRotateInput);
+		EnhancedInput->BindAction(RotateAction, ETriggerEvent::Completed, this, &AMortarPawn::HandleRotateCompleted);
 		EnhancedInput->BindAction(FireAction, ETriggerEvent::Started, this, &AMortarPawn::HandleFireInput);
 	}
 }
@@ -114,6 +115,11 @@ void AMortarPawn::HandleRotateInput(const FInputActionValue& Value)
 	ChangeFireSolutionLocally(NewSolution);
 }
 
+void AMortarPawn::HandleRotateCompleted()
+{
+	CommitFireSolution();
+}
+
 void AMortarPawn::HandleFireInput()
 {
 	RequestFire();
@@ -138,6 +144,15 @@ void AMortarPawn::RequestFire()
 	ServerFire(FireSolution);
 }
 
+void AMortarPawn::CommitFireSolution()
+{
+	// The listen-server host already is the server.
+	if (!HasAuthority())
+	{
+		ServerCommitFireSolution(FireSolution);
+	}
+}
+
 void AMortarPawn::ChangeFireSolutionLocally(const FMortarFireSolution& NewSolution)
 {
 	ApplyFireSolution(NewSolution);
@@ -156,6 +171,11 @@ void AMortarPawn::ChangeFireSolutionLocally(const FMortarFireSolution& NewSoluti
 void AMortarPawn::ServerUpdateFireSolution_Implementation(const FMortarFireSolution& NewSolution)
 {
 	ApplyFireSolution(NewSolution);
+}
+
+void AMortarPawn::ServerCommitFireSolution_Implementation(const FMortarFireSolution& FinalSolution)
+{
+	ApplyFireSolution(FinalSolution);
 }
 
 void AMortarPawn::ServerFire_Implementation(const FMortarFireSolution& FinalSolution)

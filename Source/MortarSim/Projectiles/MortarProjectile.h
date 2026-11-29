@@ -52,9 +52,12 @@ private:
 	UFUNCTION()
 	void HandleHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit);
 
-	/** Reliable: happens once per shot and every player must see the impact. */
+	/**
+	 * Reliable: happens once per shot and every player must see the impact. Each machine then plays
+	 * GC_Mortar_Impact locally, so this one reliable message drives the snap, the explosion and the sound.
+	 */
 	UFUNCTION(NetMulticast, Reliable)
-	void MulticastImpact(FVector_NetQuantize ImpactLocation);
+	void MulticastImpact(FVector_NetQuantize ImpactLocation, FVector_NetQuantizeNormal ImpactNormal);
 
 	/** Server only. Guards against hitting twice. */
 	bool bHasImpacted = false;

@@ -9,7 +9,7 @@ class AMortarProjectile;
 
 /**
  * Fires one mortar shell. Runs on the server only.
- * Flow: CommitAbility (applies the cooldown GE) -> spawn projectile -> fire cue (GC_Mortar_Fire) -> EndAbility.
+ * Flow: validate -> CommitAbility (applies the cooldown GE) -> spawn projectile -> fire cue (GC_Mortar_Fire) -> EndAbility.
  * Blueprint child GA_MortarFire sets ProjectileClass and CooldownGameplayEffectClass.
  */
 UCLASS(Abstract)

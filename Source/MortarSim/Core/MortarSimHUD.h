@@ -39,6 +39,9 @@ class MORTARSIM_API AMortarSimHUD : public AHUD
 protected:
 	virtual void BeginPlay() override;
 
+	/** Removes this HUD's widgets and unbinds from the controller (a new HUD may replace this one). */
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 	/** Pawn class -> widget table. Filled in BP_MortarSimHUD. */
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TArray<FPawnWidgetConfig> PawnWidgets;

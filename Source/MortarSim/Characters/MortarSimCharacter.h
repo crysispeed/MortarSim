@@ -32,9 +32,6 @@ protected:
 	/** Runs on every machine when control changes. Hides the arms while the player operates a station. */
 	virtual void NotifyControllerChanged() override;
 
-	/** Server: a player takes control (spawn, or back from a station). Movement starts again. */
-	virtual void PossessedBy(AController* NewController) override;
-
 	/** Server: the player leaves this body (to operate a station). It must stand still where it was parked. */
 	virtual void UnPossessed() override;
 
