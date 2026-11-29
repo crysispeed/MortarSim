@@ -11,7 +11,8 @@ Creates under /Game/MortarSim:
   Blueprints      BP_MortarSimGameMode, BP_MortarSimHUD, BP_MortarSimCharacter, BP_MortarPawn,
                   BP_ForwardObserverPawn, BP_MortarProjectile, BP_TargetMarker (place it in the level)
 
-  Materials       M_TrajectoryDot, M_TargetMarker, M_BinocularMask
+  Materials       M_TargetMarker, M_BinocularMask
+                  (trajectory line and impact ring: Tools/setup_trajectory_visuals.py; shell mesh: Tools/setup_mortar_shell.py)
 It also assigns the meshes/materials on the Blueprint components and sets the cooldown durations + tags.
 
 Can also run headless (editor closed):
@@ -32,7 +33,6 @@ MATERIALS_DIR = ROOT + "/Materials"
 MORTAR_MESH = "/Game/Art/Weapons/Mortar/SM_Mortar_Base"
 OPTICS_MESH = "/Game/Art/Optics/ObserverCamera/SM_ObserverCamera_Body"
 CYLINDER_MESH = "/Game/LevelPrototyping/Meshes/SM_Cylinder"
-SPHERE_MESH = "/Engine/BasicShapes/Sphere"
 TEMPLATE_CHARACTER = "/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter"
 
 asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -419,7 +419,6 @@ def create_binocular_mask_material():
     return material
 
 
-m_trajectory_dot = create_unlit_emissive_material("M_TrajectoryDot", unreal.LinearColor(5.0, 4.0, 0.0, 1.0))
 m_target_marker = create_unlit_emissive_material("M_TargetMarker", unreal.LinearColor(10.0, 0.0, 0.0, 1.0))
 m_binocular_mask = create_binocular_mask_material()
 
@@ -435,9 +434,9 @@ if mortar_mesh is not None:
     find_component(bp_mortar, "PitchPivot").set_editor_property("relative_location", unreal.Vector(0.0, 0.0, 110.0))
     find_component(bp_mortar, "MuzzlePoint").set_editor_property("relative_location", unreal.Vector(250.0, 0.0, 0.0))
     asset_library.save_loaded_asset(bp_mortar)
-set_static_mesh(bp_mortar, "TrajectoryPreview", SPHERE_MESH, material=m_trajectory_dot)
+# TrajectoryPreview and ImpactMarker: Tools/setup_trajectory_visuals.py (dashed line + impact ring).
 set_static_mesh(bp_observer, "OpticsMesh", OPTICS_MESH)
-set_static_mesh(bp_projectile, "ProjectileMesh", SPHERE_MESH, scale=unreal.Vector(0.2, 0.2, 0.2))
+# ProjectileMesh: Tools/setup_mortar_shell.py (the Fab mortar shell).
 
 # Tall beam whose bottom sits on the marked point.
 marker_scale = unreal.Vector(1.5, 1.5, 30.0)   # 1.5 m wide, 30 m tall

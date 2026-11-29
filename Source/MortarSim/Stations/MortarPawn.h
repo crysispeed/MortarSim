@@ -121,6 +121,17 @@ protected:
 	TObjectPtr<UTrajectoryPreviewComponent> TrajectoryPreview;
 
 	/**
+	 * Flat ring lying on the ground where the predicted path hits (operator only, like the dashes).
+	 * World-space (absolute) transform: it sits on the ground, not on the turning mortar.
+	 */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> ImpactMarker;
+
+	/** Diameter of the impact ring on the ground (cm). The mesh is a 100 cm plane. */
+	UPROPERTY(EditDefaultsOnly, Category = "Trajectory", meta = (ClampMin = "10.0"))
+	float ImpactMarkerDiameter = 600.0f;
+
+	/**
 	 * Gear sound while the barrel turns or tilts. Set a looping sound and its attenuation in the Blueprint.
 	 * It plays on every machine: from local input for the operator, from replicated aim for everyone else.
 	 */

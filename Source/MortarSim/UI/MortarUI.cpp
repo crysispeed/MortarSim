@@ -40,6 +40,7 @@ void UMortarUI::NativeConstruct()
 		HandleTargetChanged(State->GetMarkedTarget());
 	}
 
+	LaunchSpeedSpinBox->OnValueChanged.AddDynamic(this, &UMortarUI::HandleSpeedChanged);
 	LaunchSpeedSpinBox->OnValueCommitted.AddDynamic(this, &UMortarUI::HandleSpeedCommitted);
 	PitchSlider->OnValueChanged.AddDynamic(this, &UMortarUI::HandlePitchChanged);
 	PitchSlider->OnMouseCaptureEnd.AddDynamic(this, &UMortarUI::HandlePitchCommitted);
@@ -59,6 +60,16 @@ void UMortarUI::NativeDestruct()
 	}
 
 	Super::NativeDestruct();
+}
+
+void UMortarUI::HandleSpeedChanged(float NewSpeedInMetersPerSecond)
+{
+	// Same as the pitch slider: apply while dragging (local preview + unreliable stream to the server),
+	// and send the final value reliably once the change is committed (HandleSpeedCommitted).
+	if (AMortarPawn* Mortar = MortarPawn.Get())
+	{
+		Mortar->SetLaunchSpeed(NewSpeedInMetersPerSecond * CentimetersPerMeter);
+	}
 }
 
 void UMortarUI::HandleSpeedCommitted(float NewSpeedInMetersPerSecond, ETextCommit::Type CommitMethod)

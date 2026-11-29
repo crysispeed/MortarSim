@@ -13,7 +13,7 @@ Do them in order; each one takes a minute or two.
 - input actions and mapping contexts
 - all Blueprints, with their defaults filled in
 - the cooldown GEs with their durations
-- the materials `M_TrajectoryDot`, `M_TargetMarker` and `M_BinocularMask`
+- the materials `M_TargetMarker` and `M_BinocularMask` (the trajectory's `M_TrajectoryLine` / `M_ImpactMarker` come from `Tools/setup_trajectory_visuals.py`)
 - the meshes on the stations, the projectile, the marker and the character
 
 Only re-run it if you delete those assets. With the editor closed:

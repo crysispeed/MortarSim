@@ -56,6 +56,17 @@ AMortarPawn::AMortarPawn()
 	TrajectoryPreview = CreateDefaultSubobject<UTrajectoryPreviewComponent>(TEXT("TrajectoryPreview"));
 	TrajectoryPreview->SetupAttachment(SceneRoot);
 
+	ImpactMarker = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ImpactMarker"));
+	ImpactMarker->SetupAttachment(SceneRoot);
+	ImpactMarker->SetUsingAbsoluteLocation(true);
+	ImpactMarker->SetUsingAbsoluteRotation(true);
+	ImpactMarker->SetUsingAbsoluteScale(true);
+	ImpactMarker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ImpactMarker->SetGenerateOverlapEvents(false);
+	ImpactMarker->SetCastShadow(false);
+	ImpactMarker->SetCanEverAffectNavigation(false);
+	ImpactMarker->SetVisibility(false);   // shown only by UpdateTrajectoryPreview, on the operator's machine
+
 	AimSound = CreateDefaultSubobject<UAudioComponent>(TEXT("AimSound"));
 	AimSound->SetupAttachment(PitchPivot);
 	AimSound->bAutoActivate = false;
@@ -75,6 +86,10 @@ void AMortarPawn::BeginPlay()
 	// Make sure the default solution is inside the limits set in the Blueprint.
 	FireSolution = ClampFireSolution(FireSolution);
 	UpdateAimVisuals();
+
+	// The marker mesh is a 100 cm plane.
+	const float MarkerScale = ImpactMarkerDiameter / 100.0f;
+	ImpactMarker->SetWorldScale3D(FVector(MarkerScale, MarkerScale, 1.0f));
 }
 
 void AMortarPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -99,6 +114,7 @@ void AMortarPawn::OnLocalControlChanged(bool bIsLocallyControlled)
 	else
 	{
 		TrajectoryPreview->HidePath();
+		ImpactMarker->SetVisibility(false);
 	}
 }
 
@@ -237,9 +253,19 @@ void AMortarPawn::UpdateAimVisuals()
 void AMortarPawn::UpdateTrajectoryPreview()
 {
 	// Only the player using the mortar sees the preview.
-	if (IsLocallyControlled())
+	if (!IsLocallyControlled())
 	{
-		TrajectoryPreview->ShowPath(GetMuzzleLocation(), GetLaunchVelocity(), this);
+		return;
+	}
+
+	FHitResult Impact;
+	const bool bHits = TrajectoryPreview->ShowPath(GetMuzzleLocation(), GetLaunchVelocity(), this, Impact);
+	ImpactMarker->SetVisibility(bHits);
+	if (bHits)
+	{
+		// Lie flat on the surface that is hit (slopes too), lifted 5 cm so it does not flicker into the ground.
+		ImpactMarker->SetWorldLocationAndRotation(Impact.ImpactPoint + Impact.ImpactNormal * 5.0f,
+			FRotationMatrix::MakeFromZ(Impact.ImpactNormal).Rotator());
 	}
 }
 

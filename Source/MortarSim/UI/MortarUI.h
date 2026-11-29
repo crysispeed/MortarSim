@@ -52,6 +52,11 @@ protected:
 	TObjectPtr<UTextBlock> TargetDistanceText;
 
 private:
+	/** Every change while dragging or typing: the barrel and the trajectory follow live. */
+	UFUNCTION()
+	void HandleSpeedChanged(float NewSpeedInMetersPerSecond);
+
+	/** Drag released or Enter pressed: the speed change is finished. */
 	UFUNCTION()
 	void HandleSpeedCommitted(float NewSpeedInMetersPerSecond, ETextCommit::Type CommitMethod);
 
