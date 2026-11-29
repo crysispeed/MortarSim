@@ -89,9 +89,13 @@ The script only builds a Widget Blueprint whose tree is empty, so re-running it 
 | `Art/Weapons/Mortar/` | Mortar model (Fab, 130 mm gun): `_Source` + split `_Base` / `_Barrel` |
 | `Art/Optics/ObserverCamera/` | Observer camera on tripod (Fab): `_Source` + split `_Body` / `_Tripod`, `Materials/` |
 | `Art/Props/Trenches/` | Megascans sandbag and trench walls placed in the level |
-| `Art/Foliage/Grass/` | Megascans grasses (`SM_`, `MI_`, `T_`, `FT_`), set up for painting by `Tools/setup_foliage_types.py` |
-| `Art/Foliage/Grass/Materials/` | Project copies of Fab's grass masters with "Used with Instanced Static Meshes" saved (`Tools/fix_grass_materials.py`); the engine's own copies can't keep that flag |
-| `Art/Landscape/` | Ground: `M_Landscape_GravelOnSoil` + `MI_Landscape_GravelOnSoil` (tile sizes are parameters) and its textures (`Tools/build_landscape_material.py`) |
+| `Art/Foliage/Grass/` | Megascans grasses (`SM_`, `MI_`, `T_`, `FT_`) and `LGT_Ground`, the Landscape Grass type the ground material spawns around the camera (`Tools/build_landscape_material.py`) |
+| `Art/Foliage/Grass/Materials/` | Project copies of Fab's foliage masters with "Used with Instanced Static Meshes" saved (`Tools/fix_grass_materials.py`), used by the grass and the shrubs; the engine's own copies can't keep that flag |
+| `Art/Foliage/Shrubs/DeadShrubs/` | Megascans dry shrubs, 8 variants (`Tools/setup_shrubs.py`), scattered by `Tools/scatter_props.py` |
+| `Art/Props/Rocks/` | Megascans sandstone rock + `Materials/M_Rock_Base` (`Tools/setup_rocks.py`), scattered by `Tools/scatter_props.py` |
+| `Art/Landscape/` | Ground: `M_Landscape_GravelOnSoil` + `MI_Landscape_GravelOnSoil` (tiling, slope layer and grass density are parameters) and its textures (`Tools/build_landscape_material.py`) |
+
+The terrain itself: `Tools/sculpt_hills.py` writes the "Hills" landscape edit layer, `Tools/atmosphere_pass.py` the fog. After `scatter_props.py`, Save All and reopen the map: the editor does not redraw the new shrubs until then.
 | `Art/VFX/Explosion/`, `Art/VFX/MuzzleFlash/` | The effects we use from two Fab packs and what they need (`Tools/organize_vfx.py`): impact explosion on `BP_MortarProjectile`, muzzle flashes + shock wave in `GC_Mortar_Fire` |
 | `Characters/`, `FirstPerson/`, `Input/`, `LevelPrototyping/` | First Person template (unused parts removed) |
 | `Maps/` | `OpenWorldMap` |
