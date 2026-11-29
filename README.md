@@ -65,7 +65,6 @@ Source/MortarSim
 ├── Animation/      Footstep notify
 ├── Targeting/      Target marker beam
 └── UI/             Mortar, observer, prompt and target marker widgets
-Source/MortarSimEditor   Editor-only helpers
 ```
 
 ## Credits

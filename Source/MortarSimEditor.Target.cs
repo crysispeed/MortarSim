@@ -9,6 +9,5 @@ public class MortarSimEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V6;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;
 		ExtraModuleNames.Add("MortarSim");
-		ExtraModuleNames.Add("MortarSimEditor");
 	}
 }
