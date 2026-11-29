@@ -91,3 +91,5 @@ Docs/MortarSim_Architecture.html
 
 # Editor setup scripts, kept local only
 Tools/
+# Editor setup checklist (uses the local Tools scripts), kept local only
+SETUP_CHECKLIST.md
