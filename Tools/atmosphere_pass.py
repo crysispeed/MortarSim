@@ -18,9 +18,9 @@ FOG_ACTOR_Z = 0.0                    # the landscape is around Z = 100
 # Height fog: clear near the player, hazy towards the horizon. The map is only ~2 km across,
 # so it needs more density than the engine default to show haze within that distance.
 HEIGHT_FOG = {
-    "fog_density": 0.06,             # density at the fog actor's height
+    "fog_density": 0.035,            # density at the fog actor's height (thinner once the hills were added)
     "fog_height_falloff": 0.2,       # lower = fog reaches higher up the hills
-    "fog_max_opacity": 0.9,          # never fully opaque, distant hills stay readable as shapes
+    "fog_max_opacity": 0.75,         # never fully opaque, distant hills stay readable as shapes
     "start_distance": 3000.0,        # 30 m: the stations and the area around them stay crisp
     "enable_volumetric_fog": False,  # expensive, not needed for haze
 }
@@ -28,8 +28,11 @@ HEIGHT_FOG = {
 # Sky atmosphere: stronger aerial perspective = far terrain takes on the sky colour.
 # The engine property really is spelled "Pespective" (typo in USkyAtmosphereComponent).
 SKY_ATMOSPHERE = {
-    "aerial_pespective_view_distance_scale": 3.0,
+    "aerial_pespective_view_distance_scale": 1.5,
 }
+
+# The sun angle was set by hand in the level (DirectionalLight rotation, about -25 pitch: a low sun gives the
+# hills a lit and a shadowed side). This script does not touch it.
 
 
 def log(message):
