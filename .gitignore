@@ -88,3 +88,6 @@ Thumbs.db
 .DS_Store
 # Private interview notes, kept local only
 Docs/MortarSim_Architecture.html
+
+# Editor setup scripts, kept local only
+Tools/
