@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/MortarSimGameState.h"
+#include "Engine/CollisionProfile.h"
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "MortarSimGameplayTags.h"
@@ -22,7 +23,9 @@ AForwardObserverPawn::AForwardObserverPawn()
 	TripodMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TripodMesh"));
 	TripodMesh->SetupAttachment(SceneRoot);
 	TripodMesh->SetOwnerNoSee(true);
-	TripodMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// Solid, like the mortar's base: players walk around it, and the other player's shells can hit it.
+	// The observer's own view trace ignores this actor (TraceView), so it never blocks what the observer marks.
+	TripodMesh->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
 	TripodMesh->SetGenerateOverlapEvents(false);
 
 	OpticsHeadPivot = CreateDefaultSubobject<USceneComponent>(TEXT("OpticsHeadPivot"));

@@ -9,6 +9,9 @@ Splits the two one-piece station models so their parts can move separately (run 
 The new meshes keep the original coordinates, so the Blueprint transforms below line them up exactly where the
 one-piece model was. Needs the Geometry Script plugin (editor only).
 The source assets are not changed.
+
+WARNING: re-running this overwrites SM_Mortar_Base and SM_ObserverCamera_Tripod, including the simple collision
+added to them by hand in the Static Mesh editor (what makes the stations solid). Add it again afterwards.
 """
 import unreal
 
